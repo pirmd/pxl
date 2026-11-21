@@ -1,7 +1,7 @@
 TOOL = bdf2pxl
 TOOL_TST = test_bdf2pxl
 
--include ../config.mk
+-include ${.CURDIR:H}/config.mk
 CC     ?= cc
 CFLAGS ?= -O0 -g
 # Mandatory flags: appended to whatever base came from sys.mk, the
@@ -10,12 +10,19 @@ CFLAGS ?= -O0 -g
 # via _POSIX_C_SOURCE at the top of each .c, keeping flags pure -std=c99.
 CFLAGS += -std=c99 -Wall -Wextra
 
+# Sanitizer flags, local copy (tool/ does not include Makefile.inc), same
+# contract as the rest of the repo. Empty by default; see config.mk.example.
+CFLAGS_SAN ?=
+CFLAGS += $(CFLAGS_SAN)
+
+# OpenBSD malloc(3) hardening for test runs (no-op on glibc)
+MALLOC_OPTIONS ?= SCFGJRU
+
 # Lint flags for this standalone tool (kept local: tool/ does not include
-# Makefile.inc). Developer-local extras via config.mk: CFLAGS_LINT_LOCAL.
-CFLAGS_LINT  = -Wall -Wextra
-CFLAGS_LINT += -Wpedantic -Wshadow -Wvla
-CFLAGS_LINT += -Wwrite-strings -Wold-style-definition
-CFLAGS_LINT += -Wconversion
+# Makefile.inc): same pattern as Makefile.inc -- default set replaceable
+# wholesale from config.mk (?=), local extras append via CFLAGS_LINT_LOCAL.
+CFLAGS_LINT ?= -Wall -Wextra -Wpedantic -Wshadow -Wvla -Wwrite-strings \
+	-Wold-style-definition -Wconversion
 CFLAGS_LINT += $(CFLAGS_LINT_LOCAL)
 
 all: $(TOOL)
@@ -27,7 +34,7 @@ $(d): $(d).c
 
 test: $(TOOL) $(TOOL_TST)
 	@for t in $(TOOL_TST); do \
-		./$${t} >/dev/null || { echo "$${t} FAIL"; exit 1; }; \
+		MALLOC_OPTIONS='$(MALLOC_OPTIONS)' ./$${t} >/dev/null || { echo "$${t} FAIL"; exit 1; }; \
 		done
 
 lint:

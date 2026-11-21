@@ -2,19 +2,14 @@
 
 DEMO = demo_pong demo_fontview
 
-PXL_DIR=..
+PXL_DIR = ${.CURDIR:H}
 
 -include $(PXL_DIR)/config.mk
-CC     ?= cc
-CFLAGS ?= -O0 -g
-# Mandatory flags: appended to whatever base came from sys.mk, the
-# environment or config.mk
-CFLAGS += -std=c99 -Wall -Wextra
-
-include $(PXL_DIR)/Makefile.inc
+.include "$(PXL_DIR)/Makefile.inc"
 
 CFLAGS  += $(PXL_CFLAGS)
 CFLAGS  += -I.
+CFLAGS  += $(CFLAGS_SAN)
 
 LDFLAGS += $(PXL_LDLIBS)
 
@@ -27,8 +22,16 @@ $(d): $(d).c $(PXL_DIR)/libpxl.a
 
 ${DEMO}: $(PXL_HDR)
 
+# The lib has no rule here: always delegate to the parent make, which
+# rebuilds it only when missing or stale (pirr FORCE pattern).
+.PHONY: FORCE
+FORCE:
+
+$(PXL_DIR)/libpxl.a: FORCE
+	$(MAKE) -C $(PXL_DIR)
+
 lint:
-	$(CC) -Werror -fsyntax-only $(CFLAGS) $(CFLAGS_LINT) $(DEMO:%=%.c)
+	$(CC) -Werror -fsyntax-only $(CFLAGS) $(CFLAGS_LINT) *.c
 
 clean:
 	rm -f $(DEMO)

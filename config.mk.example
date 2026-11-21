@@ -1,6 +1,6 @@
 # pxl user config - copy this file to config.mk and edit as needed.
-
-#CC = clang
+#
+#   cp config.mk.example config.mk
 
 # Release build: optimizations + assertions disabled.
 # NOTE: these flags REPLACE the default CFLAGS base (-O0 -g); the mandatory
@@ -8,12 +8,22 @@
 # (backend-specific includes) afterwards.
 #CFLAGS = -O2 -DNDEBUG
 
-# Extra lint flags, appended to CFLAGS_LINT by every lint target (root lib,
-# test/, demo/, tool/). Keep the repo-wide lint set conservative and portable:
-# the same -W flag can emit different diagnostics across compilers/versions
-# and lint runs with -Werror, so platform-specific extras belong here, local
-# to your config.mk (gitignored), not in the shared Makefiles.
-#CFLAGS_LINT_LOCAL = -Wno-unused-function
+# Lint flags: replace the default set (Makefile.inc) wholesale, same as
+# CFLAGS above. Keep it conservative and portable: lint runs with -Werror,
+# and the same -W flag can emit different diagnostics across compilers.
+#   CFLAGS_LINT = -Wall -Wextra -Wpedantic -Wno-unused-function
+
+# Sanitizers: empty by default, the normal build is never instrumented.
+# One-shot sanitized gate (clean first: make does not rebuild on flag
+# changes):
+#   bmake clean clean-deps check CFLAGS_SAN='-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer'
+# Or set here per host without a sanitizer runtime:
+#   CFLAGS_SAN =            (Debian clang without libclang-rt)
+#   CFLAGS_SAN = -fsanitize=undefined -fno-sanitize-recover=all  (OpenBSD)
+#   CFLAGS_SAN = -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer (Debian gcc)
+#
+# Note: LeakSanitizer can report leaks inside system libs pulled in by SDL/X11
+# (libGLX_mesa, libdbus), not in pxl code: rerun with ASAN_OPTIONS=detect_leaks=0.
 
 # Backend selection: x11 (default) or sdl
 #PXL_BACKEND = sdl
@@ -24,3 +34,5 @@
 #X11_LIBS   = -L/usr/X11R6/lib -lX11 -lXext
 #SDL_CFLAGS = -I/usr/local/include/SDL2
 #SDL_LIBS   = -L/usr/local/lib -lSDL2
+
+#CC = clang

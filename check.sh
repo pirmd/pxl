@@ -9,9 +9,9 @@ set -e
 # Pick a make implementation: $MAKE if set, else make (BSD systems), else bmake.
 if [ -z "$MAKE" ]; then
 	if command -v make >/dev/null 2>&1; then
-		MAKE=make
+		MAKE="make"
 	elif command -v bmake >/dev/null 2>&1; then
-		MAKE=bmake
+		MAKE="bmake"
 	else
 		echo "Error: neither make nor bmake found; set MAKE=/path/to/make" >&2
 		exit 1
