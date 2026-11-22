@@ -143,7 +143,7 @@ fixture_transform_reset(void) {
 }
 
 /* Static bitmasks for bitmask tests */
-static uint8_t g_bm_checkerboard_data[1] = { 0xAA };
+static uint8_t g_bm_checkerboard_data[2] = { 0xAA, 0x55 };
 static pxl_bitmask_t g_bm_checkerboard = {
     .data = g_bm_checkerboard_data,
     .width = 8,
