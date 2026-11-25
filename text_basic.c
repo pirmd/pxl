@@ -192,12 +192,9 @@ pxl_draw_str(pxl_canvas_t *cnv, int x, int y, const char *str) {
 
 pxl_rect_t
 pxl_char_bounds(unsigned char c) {
-    /* Handle special cases (same as pxl_draw_char) */
     if (c == '\t') {
         return (pxl_rect_t){0, 0, ASCII_TAB_WIDTH, ASCII_CHAR_H};
     }
-    if (c < 32)  c = ' ';
-    if (c > 127) c = '?';
     return (pxl_rect_t){0, 0, ASCII_CHAR_W, ASCII_CHAR_H};
 }
 

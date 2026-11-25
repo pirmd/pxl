@@ -436,7 +436,6 @@ pxl_draw_textline(pxl_canvas_t *cnv, pxl_writer_t *w, const char *txt) {
             w->x = w->line_start_x;
             /* Check for \r\n: treat as \n */
             if (*txt == '\n') {
-                txt += 1; /* Skip the \n */
                 w->y += leading;
             }
             return;
