@@ -12,8 +12,10 @@
  *   . All backends MUST use ARGB8888 pixel format (A: bits 24-31, R: 16-23,
  *     G: 8-15, B: 0-7) to be consistent with PXL's native color format.
  *     Memory layout depends on endianness:
- *       - Little-endian: [B, G, R, A] (byte 0 = B, byte 1 = G, byte 2 = R, byte 3 = A)
- *       - Big-endian:   [A, R, G, B] (byte 0 = A, byte 1 = R, byte 2 = G, byte 3 = B)
+ *       - Little-endian: [B, G, R, A]
+ *         (byte 0 = B, byte 1 = G, byte 2 = R, byte 3 = A)
+ *       - Big-endian:   [A, R, G, B]
+ *         (byte 0 = A, byte 1 = R, byte 2 = G, byte 3 = B)
  *     Use pxl_argb/pxl_a/pxl_r/pxl_g/pxl_b from color.h to ensure portability.
  *
  *   . All backends must return pixel-aligned stride in out_pb->stride
@@ -39,7 +41,8 @@ typedef enum {
 
 /* Initialize the backend.
  *
- * If PXL_BACKEND_FULLSCREEN flag is set, screen resolution is used and w and h are ignored.
+ * If PXL_BACKEND_FULLSCREEN flag is set, screen resolution is used and w and h
+ * are ignored.
  * Otherwise, w and h must be > 0.
  */
 pxl_err_t
@@ -64,19 +67,22 @@ double
 pxl_backend_get_time(void);
 
 /* Get logical size of the rendering buffer (in pixels).
- * This matches the dimensions of the buffer returned by pxl_backend_begin_frame(). */
+ * This matches the dimensions of the buffer returned by
+ * pxl_backend_begin_frame(). */
 void
 pxl_backend_get_window_size(int *out_w, int *out_h);
 
 /* Toggles between fullscreen and windowed mode.
- * On success, the window size changes and PXL_WM_RESIZE event will be triggered.
+ * On success, the window size changes and PXL_WM_RESIZE event will be
+ * triggered.
  */
 pxl_err_t
 pxl_backend_toggle_fullscreen(void);
 
 /* Poll events - drains the event queue and updates the provided input state.
  *
- * The pxl_input_t struct passed as argument MUST be zero-initialized before first use
+ * The pxl_input_t struct passed as argument MUST be zero-initialized before
+ * first use
  * (e.g., pxl_input_t in = {0};). Backends only UPDATE its fields:
  *   - key/mouse button states (via state[] bitset)
  *   - mouse_x, mouse_y (absolute window coordinates, or -1 if not in window)
@@ -85,9 +91,11 @@ pxl_backend_toggle_fullscreen(void);
 void
 pxl_backend_poll_events(pxl_input_t *in);
 
-/* Wait for events - blocks until at least one event is available, then updates input state.
+/* Wait for events - blocks until at least one event is available, then
+ * updates input state.
  *
- * The pxl_input_t struct passed as argument MUST be zero-initialized before first use.
+ * The pxl_input_t struct passed as argument MUST be zero-initialized before
+ * first use.
  */
 void
 pxl_backend_wait_events(pxl_input_t *in);
@@ -102,13 +110,15 @@ pxl_backend_has_typed_text(void);
  * converted according to the OS keyboard layout (e.g., AZERTY, QWERTY).
  * The returned string is guaranteed to be valid UTF-8.
  *
- * The function uses an internal fixed-size buffer (PXL_BACKEND_TEXT_BUFFER_SIZE) with FIFO behavior:
- * if the buffer is full, oldest characters are discarded to make room for new ones.
+ * The function uses an internal fixed-size buffer
+ * (PXL_BACKEND_TEXT_BUFFER_SIZE) with FIFO behavior: if the buffer is full,
+ * oldest characters are discarded to make room for new ones.
  *
  * Note: Text input must be enabled for this to work. It is automatically
  *       enabled when the backend window has focus.
  *
- * Note: Special keys (ENTER, TAB, BACKSPACE, arrows, etc.) do NOT generate text input.
+ * Note: Special keys (ENTER, TAB, BACKSPACE, arrows, etc.) do NOT generate
+ * text input.
  *       Use pxl_input_state() with PXL_KEYB_* codes to detect these keys.
  *
  * Example usage:
@@ -119,17 +129,17 @@ pxl_backend_has_typed_text(void);
  *           uint32_t rune;
  *           int consumed = pxl_utf8_decode(utf8_buf, &rune);
  *           if (consumed > 0) {
- *               // Process Unicode codepoint 'rune'
+ *               process_rune(rune);
  *           }
  *       }
  *   }
- *   // Check for special keys separately:
  *   if (pxl_input_state(&input, PXL_KEYB_ENTER)) {
- *       // Handle Enter key
+ *       handle_enter();
  *   }
  *
  * Returns:
- *   Number of bytes written (excluding null terminator), or 0 if no text available.
+ *   Number of bytes written (excluding null terminator), or 0 if no text
+ *   available.
  *   The output buffer is always null-terminated if out_text_max_len > 0.
  */
 int

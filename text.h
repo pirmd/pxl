@@ -40,7 +40,8 @@ typedef struct {
     int              line_start_x; /* (private) X position at start of current line (for \n, \r) */
 } pxl_writer_t;
 
-/* Does not copy `fonts`: the array and the fonts it points to must outlive `w`. */
+/* Does not copy `fonts`: the array and the fonts it points to must outlive
+ * `w`. */
 void
 pxl_writer_init(pxl_writer_t *w, const pxl_font_t **fonts, size_t font_count);
 
@@ -63,8 +64,6 @@ pxl_tab_advance(const pxl_writer_t *w) {
  */
 int
 pxl_utf8_decode(const char *text, uint32_t *out_codepoint);
-
-/* Measurement ------------------------------------------------------------- */
 
  /* Returns bounds for a single rune */
 pxl_rect_t

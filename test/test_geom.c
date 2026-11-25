@@ -1,7 +1,6 @@
 #include <assert.h>
 #include "geom.h"
 
-/* --- pxl_min/pxl_max ------------------------------------------------------ */
 static void
 test_min_max(void) {
     assert(pxl_min(10, 20) == 10);
@@ -13,7 +12,6 @@ test_min_max(void) {
     assert(pxl_max(-5, 0) == 0);
 }
 
-/* --- pxl_clip_span -------------------------------------------------------- */
 static void
 test_clip_span_fully_outside(void) {
     pxl_span_t out;
@@ -47,7 +45,6 @@ test_clip_span_edge_cases(void) {
     assert(out.x == 0 && out.w == 100);
 }
 
-/* --- pxl_clip_rect -------------------------------------------------------- */
 static void
 test_clip_rect_fully_inside(void) {
     pxl_rect_t out;
@@ -71,7 +68,6 @@ test_clip_rect_partial(void) {
     assert(out.x == 0 && out.y == 0 && out.w == 30 && out.h == 30);
 }
 
-/* --- Main ----------------------------------------------------------------- */
 int
 main(void) {
     test_min_max();

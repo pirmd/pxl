@@ -4,7 +4,6 @@
 #include "camera.h"
 #include "canvas.h"
 
-/* Fixture ----------------------------------------------------------------- */
 #define FIXTURE_W 100
 #define FIXTURE_H 100
 #define FIXTURE_STRIDE 100
@@ -21,8 +20,6 @@ static inline void
 fixture_reset(void) {
     memset(g_buf_data, 0x00, sizeof(g_buf_data));
 }
-
-/* Tests for pxl_canvas_move_camera ---------------------------------------- */
 
 static void
 test_camera_move_from_origin(void) {
@@ -52,8 +49,6 @@ test_camera_move_cumulative(void) {
     assert(cnv.offset_x == 15 && cnv.offset_y == 30);
 }
 
-/* Tests for pxl_canvas_set_camera ---------------------------------------- */
-
 static void
 test_camera_set_absolute(void) {
     pxl_canvas_t cnv;
@@ -82,8 +77,6 @@ test_camera_set_negative(void) {
     assert(cnv.offset_x == -10 && cnv.offset_y == -20);
 }
 
-/* Tests for pxl_canvas_reset_camera --------------------------------------- */
-
 static void
 test_camera_reset(void) {
     pxl_canvas_t cnv;
@@ -108,8 +101,6 @@ test_camera_reset_after_move(void) {
     pxl_canvas_reset_camera(&cnv);
     assert(cnv.offset_x == 0 && cnv.offset_y == 0);
 }
-
-/* Main ------------------------------------------------------------------- */
 
 int
 main(void) {

@@ -22,8 +22,6 @@ static pxl_buf_t g_transform_buf = {
 };
 static pxl_canvas_t g_transform_cnv;
 
-/* Fixture ----------------------------------------------------------------- */
-
 #define FIXTURE_W 101
 #define FIXTURE_H 128
 #define FIXTURE_STRIDE 104  /* pxl_calc_stride(101) = 104 */
@@ -50,8 +48,6 @@ fixture_reset(void) {
 #define COLOR_BLUE   0xFF0000FFU
 #define COLOR_YELLOW 0xFFFFFF00U
 
-/* Helpers ----------------------------------------------------------------- */
-
 static inline bool
 is_inside_scissor(int x, int y) {
     const pxl_rect_t *s = &g_cnv.scissor;
@@ -65,8 +61,6 @@ is_drawn_inside_rect(int x, int y, int rx, int ry, int rw, int rh) {
 
     return x >= rx && x < rx + rw && y >= ry && y < ry + rh;
 }
-
-/* Bitmask helpers ----------------------------------------------------------- */
 
 static inline uint32_t
 bitmask_get(const pxl_bitmask_t *bm, int x, int y) {
@@ -177,8 +171,6 @@ static pxl_bitmask_t g_bm_all_set_8x1 = {
     .height = 1,
     .stride = 1
 };
-
-/* Tests - Blit ---------------------------------------------------------------- */
 
 static void
 test_pxl_blit_rect_basic(void) {
@@ -298,8 +290,6 @@ test_pxl_blit_rect_partially_clipped(void) {
         }
     }
 }
-
-/* Tests - Bitmask draw --------------------------------------------------------- */
 
 static void
 test_pxl_draw_bitmask_basic(void) {
@@ -583,7 +573,6 @@ test_pxl_blit_transformed_scale_and_flip(void) {
     }
 }
 
-/* Main ----------------------------------------------------------------------- */
 int
 main(void) {
     /* Blit tests */

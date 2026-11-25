@@ -13,7 +13,8 @@
 #define FIXTURE_W    40
 #define FIXTURE_H    40
 
-/* Test font - 5x5 monospace for 'A' (65), 'B' (66), 'C' (67), 'D' (68, fallback) */
+/* Test font - 5x5 monospace for 'A' (65), 'B' (66), 'C' (67), 'D' (68,
+ * fallback) */
 static const uint8_t g_test_font_data[20] = {
     /* 'A' at row 0: 5x5 */
     0x07, /* 0b00000111 */
@@ -495,7 +496,8 @@ test_pxl_draw_text_with_carriage_return(void) {
     pxl_writer_set_cursor(&g_w, x, y);
     pxl_draw_text(&g_cnv, &g_w, text);
 
-    /* After \r, y should be unchanged (no line break), B overwrites A at start of line */
+    /* After \r, y should be unchanged (no line break), B overwrites A at
+     * start of line */
     assert(g_w.y == y);
 }
 
@@ -1152,7 +1154,8 @@ test_pxl_draw_rune_transformed_flip_h_newline_resets_to_left(void) {
 
     pxl_draw_rune_transformed(&g_cnv, &g_w, '\n', 1, PXL_FLIP_H);
 
-    /* After newline with flip_h, cursor should be at line_start_x (right side) */
+    /* After newline with flip_h, cursor should be at line_start_x (right
+     * side) */
     assert(g_w.x == g_w.line_start_x);
     assert(g_w.y > y); /* y advances normally (dy not applied to \n y-movement) */
 }
@@ -1189,7 +1192,8 @@ test_pxl_draw_text_transformed_flip_h_reversed_order(void) {
 
     pxl_draw_text_transformed(&g_cnv, &g_w, text, 1, PXL_FLIP_H);
 
-    /* Text should be drawn right-to-left, final cursor position should be at start */
+    /* Text should be drawn right-to-left, final cursor position should be at
+     * start */
     pxl_rect_t bounds = pxl_text_bounds_transformed(&g_w, text, 1);
     assert(g_w.x == start_x); /* Cursor ended up at original start position */
     assert(g_w.y == start_y);
@@ -1262,7 +1266,8 @@ static void
 test_pxl_text_bounds_transformed_exact_single_char(void) {
     /* Regression test: verify exact dimensions for single char.
      * Would fail if w and h were swapped.
-     * Note: tracking is added after each char, so 'A' = 5px + 1px tracking = 6px. */
+     * Note: tracking is added after each char, so 'A' = 5px + 1px tracking =
+     * 6px. */
     setup_fixture();
 
     pxl_rect_t bounds = pxl_text_bounds_transformed(&g_w, "A", 1);

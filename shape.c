@@ -28,7 +28,6 @@ pxl_draw_span(pxl_canvas_t *cnv, int x, int y, int w) {
     }
 }
 
-/* Line ------------------------------------------------------------------ */
 void
 pxl_draw_line(pxl_canvas_t *cnv, int x0, int y0, int x1, int y1) {
     assert(cnv);
@@ -87,7 +86,8 @@ pxl_draw_line(pxl_canvas_t *cnv, int x0, int y0, int x1, int y1) {
         int sc_x1 = cnv->scissor.x;
         int sc_x2 = cnv->scissor.x + cnv->scissor.w;
         for (;;) {
-            /* Direct pixel access: y0 guaranteed in scissor by clipping above */
+            /* Direct pixel access: y0 guaranteed in scissor by clipping
+             * above */
             if (x0 >= sc_x1 && x0 < sc_x2) {
                 *pxl_buf_ptr(cnv->pb, x0, y0) = cnv->color;
             }
@@ -104,7 +104,8 @@ pxl_draw_line(pxl_canvas_t *cnv, int x0, int y0, int x1, int y1) {
         int sc_x1 = cnv->scissor.x;
         int sc_x2 = cnv->scissor.x + cnv->scissor.w;
         for (;;) {
-            /* Direct pixel access: y0 guaranteed in scissor by clipping above */
+            /* Direct pixel access: y0 guaranteed in scissor by clipping
+             * above */
             if (x0 >= sc_x1 && x0 < sc_x2) {
                 *pxl_buf_ptr(cnv->pb, x0, y0) = cnv->color;
             }
@@ -119,7 +120,6 @@ pxl_draw_line(pxl_canvas_t *cnv, int x0, int y0, int x1, int y1) {
     }
 }
 
-/* Rectangle ------------------------------------------------------------- */
 void
 pxl_draw_rect(pxl_canvas_t *cnv, int x, int y, int w, int h) {
     assert(cnv);
@@ -202,7 +202,6 @@ pxl_fill_rect(pxl_canvas_t *cnv, int x, int y, int w, int h) {
     }
 }
 
-/* Circle -------------------------------------------------------------- */
 void
 pxl_draw_circle(pxl_canvas_t *cnv, int x, int y, int r) {
     assert(cnv);
@@ -253,7 +252,8 @@ pxl_draw_circle(pxl_canvas_t *cnv, int x, int y, int r) {
         }
         cy++;
 
-        /* Draw 8 symmetric points - check each y coordinate (direct pixel access) */
+        /* Draw 8 symmetric points - check each y coordinate (direct pixel
+         * access) */
         if (y + cy >= y_start && y + cy <= y_end) {
             if (x + cx >= sc_x1 && x + cx < sc_x2) *pxl_buf_ptr(cnv->pb, x + cx, y + cy) = cnv->color;
         }
@@ -336,7 +336,6 @@ pxl_fill_circle(pxl_canvas_t *cnv, int x, int y, int r) {
     }
 }
 
-/* Triangle ------------------------------------------------------------- */
 void
 pxl_fill_triangle(pxl_canvas_t *cnv, int x0, int y0, int x1, int y1, int x2, int y2) {
     assert(cnv);

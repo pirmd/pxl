@@ -8,8 +8,6 @@
 #include "shape.h"
 #include "geom.h"
 
-/* Fixture ----------------------------------------------------------------- */
-
 #define FIXTURE_W 101
 #define FIXTURE_H 128
 #define FIXTURE_STRIDE 104  /* pxl_calc_stride(101) = 104 */
@@ -35,8 +33,6 @@ fixture_reset(void) {
 #define COLOR_GREEN  0xFF00FF00U
 #define COLOR_BLUE   0xFF0000FFU
 #define COLOR_YELLOW 0xFFFFFF00U
-
-/* Helpers ----------------------------------------------------------------- */
 
 static inline bool
 is_inside_scissor(int x, int y) {
@@ -114,8 +110,6 @@ is_drawn_inside_rect(int x, int y, int rx, int ry, int rw, int rh) {
 
     return x >= rx && x < rx + rw && y >= ry && y < ry + rh;
 }
-
-/* Tests - Line --------------------------------------------------------------- */
 
 static void
 test_pxl_draw_line_single_pixel(void) {
@@ -276,8 +270,6 @@ test_pxl_draw_line_with_negative_offset(void) {
     }
 }
 
-/* Tests - Rect -------------------------------------------------------------- */
-
 static void
 test_pxl_draw_rect_basic(void) {
     fixture_reset();
@@ -394,8 +386,6 @@ test_pxl_draw_rect_with_offset(void) {
         }
     }
 }
-
-/* Tests - Fill Rect ----------------------------------------------------------- */
 
 static void
 test_pxl_fill_rect_basic(void) {
@@ -535,8 +525,6 @@ buf_get_extra(int x, int y) {
     return *pxl_buf_ptr(&g_buf_extra, x, y);
 }
 
-/* Tests - Circle -------------------------------------------------------------- */
-
 static void
 test_draw_circle_basic(void) {
     fixture_reset_extra();
@@ -598,8 +586,6 @@ test_draw_circle_with_offset(void) {
     assert(buf_get_extra(15, 20) == 0xFF0000FF);  /* left: (20-5,20) */
     assert(buf_get_extra(25, 20) == 0xFF0000FF);  /* right: (20+5,20) */
 }
-
-/* Tests - Fill Circle --------------------------------------------------------- */
 
 static void
 test_fill_circle_basic(void) {
@@ -665,8 +651,6 @@ test_fill_circle_with_offset(void) {
     assert(buf_get_extra(18, 10) == 0xFF00FF00);  /* right */
 }
 
-/* Tests - Triangle ------------------------------------------------------------- */
-
 static void
 test_draw_triangle_basic(void) {
     fixture_reset_extra();
@@ -707,8 +691,6 @@ test_draw_triangle_with_offset(void) {
     assert(buf_get_extra(30, 10) == 0xFF0000FF);
     assert(buf_get_extra(20, 30) == 0xFF0000FF);
 }
-
-/* Tests - Fill Triangle -------------------------------------------------------- */
 
 static void
 test_fill_triangle_basic(void) {
@@ -754,8 +736,6 @@ test_fill_triangle_with_offset(void) {
     /* Center with offset */
     assert(buf_get_extra(10, 10) == 0xFFFFFF00);
 }
-
-/* Tests - Edge Cases ----------------------------------------------------------- */
 
 static void
 test_circle_partial_scissor(void) {
@@ -805,8 +785,6 @@ test_fill_triangle_partial_scissor(void) {
     assert(buf_get_extra(20, 20) == 0x00000000);
 }
 
-/* Tests - Assertion coverage ---------------------------------------------------- */
-
 static void
 test_draw_circle_max_safe_radius(void) {
     /* Verify the overflow protection constant */
@@ -826,12 +804,12 @@ test_fill_triangle_large_coords(void) {
     /* Test that bounding box doesn't overflow with large but valid coords */
     fixture_reset_extra();
     pxl_canvas_set_color(&g_cnv_extra, 0xFF00FF00);
-    /* Use coordinates that are large but won't cause overflow in bounding box */
+    /* Use coordinates that are large but won't cause overflow in bounding
+     * box */
     pxl_fill_triangle(&g_cnv_extra, 10, 10, 50, 10, 30, 50);
     assert(buf_is_not_empty_extra());
 }
 
-/* Main ----------------------------------------------------------------------- */
 int
 main(void) {
     /* Line tests */

@@ -22,14 +22,15 @@
  *       .title = "My Game",
  *       .width = 800,
  *       .height = 600,
- *       .physics_dt = 1.0 / 60.0,  // Fixed timestep for physics
+ *       .physics_dt = 1.0 / 60.0,
  *   };
  *   pxl_app_t app;
  *   pxl_app_init(&app, &cfg);
  *
  *   while (pxl_app_advance(&app)) {
  *       if (pxl_app_was_triggered(&app, PXL_KEY_P)) app.paused = !app.paused;
- *       if (pxl_app_was_triggered(&app, PXL_KEY_LEFT_SHIFT)) app.time_scale = 0.5f;
+ *       if (pxl_app_was_triggered(&app, PXL_KEY_LEFT_SHIFT))
+ *           app.time_scale = 0.5f;
  *
  *       Use pxl_app_dt(&app) for time-aware updates:
  *       pxl_timer_advance(&my_timer, pxl_app_dt(&app));

@@ -5,7 +5,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Physical key codes represent physical keys and not characters: names correspond to QWERTY keyboard layout positions. */
+/* Physical key codes represent physical keys and not characters: names
+ * correspond to QWERTY keyboard layout positions. */
 typedef enum {
     PXL_IN_UNKNOWN = 0,
 

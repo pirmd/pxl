@@ -89,8 +89,9 @@ pxl_draw_bitmask(pxl_canvas_t *cnv, const pxl_bitmask_t *bm,
             bit_offset += (size_t)bits_to_do;
         }
 
-        /* Process full bytes in chunks of 4 (32 pixels at a time) for performance.
-         * Uses memcpy for 0xFF bytes to minimize writes and improve cache locality. */
+        /* Process full bytes in chunks of 4 (32 pixels at a time) for
+         * performance. Uses memcpy for 0xFF bytes to minimize writes and
+         * improve cache locality. */
         pxl_t color8[8] = {color, color, color, color, color, color, color, color};
         for (; i + 32 <= dst_rect.w; i += 32) {
             const uint8_t *m = m_row + (bit_offset >> 3);

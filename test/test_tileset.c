@@ -7,8 +7,6 @@
 #include "geom.h"
 #include "tileset.h"
 
-/* Constants --------------------------------------------------------------- */
-
 #define ATLAS_COLS   4
 #define ATLAS_ROWS   4
 #define TILE_W       8
@@ -20,8 +18,6 @@
 #define PB_W        32
 #define PB_H        32
 #define PB_STRIDE    32  /* pxl_calc_stride(32) = 32 */
-
-/* Static buffers ---------------------------------------------------------- */
 
 /* Atlas buffer: contains colored tiles */
 static pxl_t g_atlas_data[ATLAS_STRIDE * ATLAS_H];
@@ -43,8 +39,6 @@ static pxl_buf_t g_pb = {
 
 static pxl_canvas_t g_cnv;
 static pxl_tileset_t g_ts;
-
-/* Fixture ---------------------------------------------------------------- */
 
 static void
 fixture_setup(void) {
@@ -75,8 +69,6 @@ fixture_reset(void) {
     memset(g_pb_data, 0x00, sizeof(g_pb_data));
 }
 
-/* Helpers ---------------------------------------------------------------- */
-
 static bool
 has_pixels_in_rect(pxl_rect_t rect) {
     for (int y = rect.y; y < rect.y + rect.h; y++) {
@@ -86,8 +78,6 @@ has_pixels_in_rect(pxl_rect_t rect) {
     }
     return false;
 }
-
-/* Tests ----------------------------------------------------------------- */
 
 static void
 test_pxl_draw_tile_basic(void) {
@@ -254,7 +244,8 @@ test_pxl_draw_tile_with_offset_and_scissor(void) {
     pxl_canvas_set_offset(&g_cnv, 2, 2);
     pxl_canvas_set_scissor(&g_cnv, 4, 4, 16, 16);
 
-    /* Draw sprite at (0, 0) - with offset becomes (2, 2), clipped by scissor (4,4,16,16) */
+    /* Draw sprite at (0, 0) - with offset becomes (2, 2), clipped by scissor
+     * (4,4,16,16) */
     pxl_draw_sprite(&g_cnv, &g_ts, &sprite, 0, 0, 0);
 
     /* Verify pixels at offset+scissor intersection were drawn */
@@ -266,8 +257,6 @@ test_pxl_draw_tile_with_offset_and_scissor(void) {
     pxl_canvas_reset_offset(&g_cnv);
     pxl_canvas_reset_scissor(&g_cnv);
 }
-
-/* Main --------------------------------------------------------------------- */
 
 int
 main(void) {

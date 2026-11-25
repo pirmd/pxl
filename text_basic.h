@@ -5,8 +5,10 @@
 #include "geom.h"  /* for pxl_rect_t */
 
 /*
- * Draw a single ASCII character (0-127) at (x, y) on canvas using the built-in 8x8 bitmap font.
- * Non-printable chars (< 32) are replaced by space, out-of-range chars (> 127) by '?'.
+ * Draw a single ASCII character (0-127) at (x, y) on canvas using the built-in
+ * 8x8 bitmap font.
+ * Non-printable chars (< 32) are replaced by space, out-of-range chars (> 127)
+ * by '?'.
  * Respects canvas offset and scissor.
  */
 void
@@ -15,7 +17,8 @@ pxl_draw_char(pxl_canvas_t *cnv, int x, int y, unsigned char c);
 /*
  * Draw an ASCII string at (x, y) on canvas.
  * Handles newlines ('\n') by advancing to the next line (y += advance_y).
- * Handles tabs ('\t') by advancing to the next tab stop (x += tab_width * advance_x).
+ * Handles tabs ('\t') by advancing to the next tab stop (x += tab_width *
+ * advance_x).
  * Respects canvas offset and scissor.
  */
 void

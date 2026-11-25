@@ -9,7 +9,8 @@
  *   - wqy_13pts_punct_fw: U+FF00-U+FFEF (Full-width punctuation)
  *
  * Usage: Use as font family with pxl_writer_t for cascade support
- *   const pxl_font_t *family[] = {&wqy_13pts_punct, &wqy_13pts_punct_fw, &wqy_13pts_cjk};
+ *   const pxl_font_t *family[] = {&wqy_13pts_punct, &wqy_13pts_punct_fw,
+ *                                  &wqy_13pts_cjk};
  *
  * License: GPLv2 or later (see https://en.wikipedia.org/wiki/WenQuanYi)
  */

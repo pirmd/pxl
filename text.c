@@ -6,7 +6,8 @@
 #include "text.h"
 
 /* Writer helper: find a rune in the writer's font list.
- * Tries each font in order. If found, returns the font, actual rune (after fallback), and glyph index.
+ * Tries each font in order. If found, returns the font, actual rune (after
+ * fallback), and glyph index.
  * If not found even with fallback, returns false.
  */
 static bool
@@ -143,7 +144,8 @@ pxl_draw_rune(pxl_canvas_t *cnv, pxl_writer_t *w, uint32_t rune) {
     const pxl_font_t *font;
     int idx;
     if (!writer_find_glyph(w, rune, &font, &idx)) {
-        /* Rune not found and no fallback available: advance cursor with default metrics */
+        /* Rune not found and no fallback available: advance cursor with default
+         * metrics */
         w->x += w->fonts[0]->bitmask.width + w->tracking;
         return;
     }
@@ -260,8 +262,6 @@ pxl_rune_bounds(const pxl_writer_t *w, uint32_t rune) {
 }
 
 
-/* --- Truncated text helpers --- */
-
 pxl_rect_t
 pxl_text_bounds_n(const pxl_writer_t *w, const char *txt, size_t max_bytes) {
     assert(w && w->font_count > 0);
@@ -346,8 +346,6 @@ pxl_draw_text_n(pxl_canvas_t *cnv, pxl_writer_t *w, const char *txt, size_t max_
         pxl_draw_rune(cnv, w, codepoint);
     }
 }
-
-/* --- Line-based helpers --- */
 
 pxl_rect_t
 pxl_textline_bounds(const pxl_writer_t *w, const char *txt) {
@@ -445,7 +443,6 @@ pxl_draw_textline(pxl_canvas_t *cnv, pxl_writer_t *w, const char *txt) {
     }
 }
 
-/* --- Scaled text functions --- */
 pxl_rect_t
 pxl_rune_bounds_transformed(const pxl_writer_t *w, uint32_t rune, int scale) {
     assert(w);
@@ -466,8 +463,10 @@ pxl_text_bounds_transformed(const pxl_writer_t *w, const char *txt, int scale) {
 }
 
 /* Draw a rune with scaling and flipping. scale must be >= 1.
- * If flip contains PXL_FLIP_H, cursor moves left after drawing; if PXL_FLIP_V, cursor moves up.
- * \n respects flip: in PXL_FLIP_H mode, X position is preserved as start of next line.
+ * If flip contains PXL_FLIP_H, cursor moves left after drawing; if
+ * PXL_FLIP_V, cursor moves up.
+ * \n respects flip: in PXL_FLIP_H mode, X position is preserved as start of
+ * next line.
  */
 void
 pxl_draw_rune_transformed(pxl_canvas_t *cnv, pxl_writer_t *w, uint32_t rune, int scale, pxl_flip_t flip) {
@@ -482,7 +481,8 @@ pxl_draw_rune_transformed(pxl_canvas_t *cnv, pxl_writer_t *w, uint32_t rune, int
     case '\n':
         if (flip & PXL_FLIP_H) {
             /* In horizontal flip mode: current X becomes start of next line.
-             * This allows right-to-left text to continue from the right edge. */
+             * This allows right-to-left text to continue from the right
+             * edge. */
             w->line_start_x = w->x;
         } else {
             w->x = w->line_start_x;
@@ -493,8 +493,9 @@ pxl_draw_rune_transformed(pxl_canvas_t *cnv, pxl_writer_t *w, uint32_t rune, int
     case '\r':
         w->x = w->line_start_x;
         /* Note: \r with flip modes assumes line_start_x was set correctly
-         * (e.g., by pxl_draw_text_transformed). For direct pxl_draw_rune_transformed
-         * calls, user must initialize writer accordingly. */
+         * (e.g., by pxl_draw_text_transformed). For direct
+         * pxl_draw_rune_transformed calls, user must initialize writer
+         * accordingly. */
         return;
 
     case '\t':
@@ -505,7 +506,8 @@ pxl_draw_rune_transformed(pxl_canvas_t *cnv, pxl_writer_t *w, uint32_t rune, int
     const pxl_font_t *font;
     int idx;
     if (!writer_find_glyph(w, rune, &font, &idx)) {
-        /* Rune not found and no fallback available: advance cursor with default metrics */
+        /* Rune not found and no fallback available: advance cursor with default
+         * metrics */
         w->x += dx * (w->fonts[0]->bitmask.width + w->tracking) * scale;
         return;
     }
@@ -525,7 +527,8 @@ pxl_draw_rune_transformed(pxl_canvas_t *cnv, pxl_writer_t *w, uint32_t rune, int
 }
 
 /* Draw text with scaling and flipping. scale must be >= 1.
- * Sets starting position based on flip: right-to-left for PXL_FLIP_H, bottom-to-top for PXL_FLIP_V.
+ * Sets starting position based on flip: right-to-left for PXL_FLIP_H,
+ * bottom-to-top for PXL_FLIP_V.
  */
 void
 pxl_draw_text_transformed(pxl_canvas_t *cnv, pxl_writer_t *w, const char *txt, int scale, pxl_flip_t flip) {

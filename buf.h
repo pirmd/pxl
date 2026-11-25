@@ -11,7 +11,8 @@ typedef uint32_t pxl_t;  /* 32-bit ARGB pixel */
  * PXL_BUF_ALIGN: Recommended pixel buffer alignment (power of 2).
  * Users are responsible for ensuring buffer stride is aligned.
  * Use pxl_calc_stride() to help compute a properly aligned stride.
- * Misaligned buffers may cause performance issues or crashes on some architectures (e.g., ARM).
+ * Misaligned buffers may cause performance issues or crashes on some
+ * architectures (e.g., ARM).
  */
 
 #ifndef PXL_BUF_ALIGN

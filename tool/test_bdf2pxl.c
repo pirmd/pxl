@@ -108,9 +108,11 @@ test_normal_mode(void) {
     /* Check font definition */
     assert(strstr(output, "const pxl_font_t test_font") != NULL);
 
-    /* Check arrays - bitmask always present, others may be NULL if all defaults */
+    /* Check arrays - bitmask always present, others may be NULL if all
+     * defaults */
     assert(strstr(output, "test_font_bitmask") != NULL);
-    /* Widths/advances/offsets may be optimized to NULL for monospace fonts with no offsets */
+    /* Widths/advances/offsets may be optimized to NULL for monospace fonts
+     * with no offsets */
 
     free(output);
     unlink(bdf_path);
@@ -142,7 +144,8 @@ test_subfont_mode(void) {
     /* Must contain font definition, bitmask always present */
     assert(strstr(output, "test_font_bitmask") != NULL);
     assert(strstr(output, "const pxl_font_t test_font") != NULL);
-    /* Widths/advances/offsets may be optimized to NULL for monospace fonts with no offsets */
+    /* Widths/advances/offsets may be optimized to NULL for monospace fonts
+     * with no offsets */
 
     free(output);
     unlink(bdf_path);

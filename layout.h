@@ -94,7 +94,8 @@ pxl_split_rect(pxl_rect_t *r, int d, pxl_side_t side) {
     return out_r;
 }
 
-/* Return a rectangle with padding applied. Positive values shrink, negative grow. */
+/* Return a rectangle with padding applied. Positive values shrink, negative
+ * grow. */
 static inline pxl_rect_t
 pxl_pad_rect(pxl_rect_t r, int pad_w, int pad_h) {
     assert(r.x <= INT_MAX - r.w);

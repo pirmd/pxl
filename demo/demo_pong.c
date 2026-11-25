@@ -37,7 +37,6 @@
 #define FG_COLOR  0xFFFFFFFFU
 #define BG_COLOR  0xFF0000FFU
 
-/* RNG --------------------------------------------------------------------- */
 static inline uint32_t *rng_state_ptr(void) {
     static uint32_t state = 0;
     return &state;
@@ -55,7 +54,6 @@ rng(void) {
     return *state;
 }
 
-/* UI state ----------------------------------------------------------------- */
 typedef struct {
     const pxl_font_t **fonts;
     size_t font_count;
@@ -81,7 +79,6 @@ ui_draw_text(const ui_t *ui, pxl_canvas_t *cnv, const char *txt, pxl_align_t ali
     pxl_draw_text_transformed(cnv, &w, txt, ui->font_scale, PXL_FLIP_NONE);
 }
 
-/* Geometric layout -------------------------------------------------------- */
 typedef struct {
     pxl_rect_t root;
     pxl_rect_t score;
@@ -105,7 +102,6 @@ compute_layout(void) {
     return l;
 }
 
-/* Pong game --------------------------------------------------------------- */
 typedef struct {
     pxl_rect_t arena;
 
@@ -265,7 +261,6 @@ interpolate_pong(const pong_t *prev, const pong_t *cur, float alpha, pong_t *out
     out->score_right = cur->score_right;
 }
 
-/* Input ------------------------------------------------------------------- */
 static void
 handle_ai_input(const pong_t *p, pong_input_t *input) {
     assert(input && p);
@@ -309,7 +304,6 @@ handle_ui_input(pxl_app_t *app, ui_t *ui) {
     app->paused = ui->show_pause || ui->show_help;
 }
 
-/* Render ------------------------------------------------------------------ */
 static void
 render_game(pxl_canvas_t *cnv, const pong_t *p) {
     assert(cnv && p);
@@ -380,7 +374,6 @@ render_fps(pxl_canvas_t *cnv, const ui_t *ui, int fps) {
     ui_draw_text(ui, cnv, txt, PXL_ALIGN_RIGHT|PXL_ALIGN_BOTTOM);
 }
 
-/* FPS counter ------------------------------------------------------------- */
 static inline void
 update_fps(double frame_dt, int *current_fps) {
     assert(current_fps);
@@ -396,7 +389,6 @@ update_fps(double frame_dt, int *current_fps) {
     }
 }
 
-/* Main -------------------------------------------------------------------- */
 int
 main(void) {
     pxl_app_cfg_t cfg = {

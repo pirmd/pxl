@@ -2,8 +2,6 @@
 #include "geom.h"
 #include "layout.h"
 
-/* --- pxl_align_rect -------------------------------------------------- */
-
 static void
 test_pxl_align_rect_left_top(void) {
     pxl_rect_t rect = {0, 0, 200, 100};
@@ -93,8 +91,6 @@ test_pxl_align_rect_preserves_dimensions(void) {
     }
 }
 
-/* --- pxl_split_rect -------------------------------------------------- */
-
 static void
 test_pxl_split_rect_left(void) {
     pxl_rect_t r = {0, 0, 100, 50};
@@ -135,8 +131,6 @@ test_pxl_split_rect_clamped(void) {
     assert(r.x == 100 && r.y == 0 && r.w == 0 && r.h == 50);
 }
 
-/* --- pxl_pad_rect -------------------------------------------------- */
-
 static void
 test_pxl_pad_rect_normal(void) {
     pxl_rect_t r = {0, 0, 100, 50};
@@ -148,7 +142,8 @@ static void
 test_pxl_pad_rect_negative(void) {
     pxl_rect_t r = {0, 0, 100, 50};
     pxl_rect_t out = pxl_pad_rect(r, -10, -5);
-    /* negative pad grows the rect: x -= pad_w, y -= pad_h, w += 2*pad_w, h += 2*pad_h */
+    /* negative pad grows the rect: x -= pad_w, y -= pad_h, w += 2*pad_w,
+     * h += 2*pad_h */
     assert(out.x == -10 && out.y == -5 && out.w == 120 && out.h == 60);
 }
 
@@ -159,7 +154,6 @@ test_pxl_pad_rect_too_large(void) {
     assert(out.x == 50 && out.y == 25 && out.w == 0 && out.h == 0);
 }
 
-/* --- Main ----------------------------------------------------------------- */
 int
 main(void) {
     /* pxl_align_rect tests */

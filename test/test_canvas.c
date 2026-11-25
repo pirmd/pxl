@@ -5,7 +5,6 @@
 #include "canvas.h"
 #include "geom.h"
 
-/* Fixture ----------------------------------------------------------------- */
 #define FIXTURE_W 101
 #define FIXTURE_H 128
 #define FIXTURE_STRIDE 104  /* pxl_calc_stride(101) = 104 */
@@ -25,8 +24,6 @@ fixture_reset(void) {
     pxl_canvas_init(&g_cnv, &g_buf);
 }
 
-/* Helpers ----------------------------------------------------------------- */
-
 static bool
 in_scissor(int x, int y) {
     const pxl_rect_t *s = &g_cnv.scissor;
@@ -43,10 +40,6 @@ buf_fill(pxl_t color) {
         dst += g_buf.stride;
     }
 }
-
-/* Tests ------------------------------------------------------------------- */
-
-/* --- View Tests ---------------------------------------------------------- */
 
 static void
 test_canvas_view(void) {
@@ -104,8 +97,6 @@ test_canvas_init_view_clipped(void) {
     assert(cnv.scissor.w == 51 && cnv.scissor.h == 78);
 }
 
-
-/* --- Core Canvas Tests --------------------------------------------------- */
 
 static void
 test_canvas_init(void) {
@@ -253,8 +244,6 @@ test_canvas_clear_fast_path_white(void) {
         }
     }
 }
-
-/* Main ------------------------------------------------------------------- */
 
 int
 main(void) {

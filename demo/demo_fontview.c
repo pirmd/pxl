@@ -45,7 +45,6 @@ static const char *lorem_texts[] = {
     "明月几时有？把酒问青天。\n不知天上宫阙，今夕是何年。\n我欲乘风归去，又恐琼楼玉宇"
 };
 
-/* UI and LAYOUT --------------------------------------------------------------- */
 #define W 800
 #define H 600
 
@@ -75,7 +74,6 @@ static const char *lorem_texts[] = {
 #define FG_COLOR    0xFF657B83U  /* Solarized Base0 */
 #define HI_COLOR    0xFF268BD2U  /* Solarized Blue */
 
-/* UI state ----------------------------------------------------------------- */
 typedef struct {
     const pxl_font_t **fonts;
     size_t font_count;
@@ -99,7 +97,6 @@ ui_draw_text(const ui_t *ui, pxl_canvas_t *cnv, const char *txt, pxl_align_t ali
     pxl_draw_text(cnv, &w, txt);
 }
 
-/* Geometric layout -------------------------------------------------------- */
 typedef struct {
     pxl_rect_t root;
     pxl_rect_t title;
@@ -161,7 +158,6 @@ compute_layout(void) {
     return l;
 }
 
-/* Font viewer ------------------------------------------------------------- */
 typedef struct {
     int family_idx;         /* Current font family index */
     int glyph_idx;          /* Index of selected glyph in current view */
@@ -252,7 +248,6 @@ fontview_get_glyph_info(const fontview_t *fv, int idx,
     if (offset_y) *offset_y = (font->glyph_offsets_y) ? font->glyph_offsets_y[offset] : 0;
 }
 
-/* Input ------------------------------------------------------------------- */
 static void
 handle_fontview_input(pxl_app_t *app, fontview_t *fv, const layout_t *layout) {
     if (pxl_app_was_triggered(app, PXL_KEYB_H) || pxl_app_was_triggered(app, PXL_KEYB_LEFT)) {
@@ -282,7 +277,6 @@ handle_ui_input(pxl_app_t *app, ui_t *ui, fontview_t *fv) {
     ui->show_help = pxl_app_is_active(app, PXL_KEYB_COMMA);
 }
 
-/* Render ------------------------------------------------------------------ */
 static void
 render_title(pxl_canvas_t *cnv, const fontview_t *fv, const ui_t *ui) {
     assert(cnv && fv && ui);
@@ -461,7 +455,6 @@ render_help(pxl_canvas_t *cnv, const ui_t *ui) {
     outline_rect(cnv, pxl_canvas_view(cnv), 2);
 }
 
-/* Main -------------------------------------------------------------------- */
 int
 main(void) {
     pxl_app_cfg_t cfg = {

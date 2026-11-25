@@ -42,7 +42,8 @@ static struct {
     int             width, height;
     bool            uses_shm;
     Atom            wm_delete;
-    /* Input method/context: required for correct UTF-8 text input (dead keys, non-Latin1 layouts) */
+    /* Input method/context: required for correct UTF-8 text input (dead keys,
+     * non-Latin1 layouts) */
     XIM             xim;
     XIC             xic;
     /* Text input buffer for typed characters (UTF-8) */
@@ -53,7 +54,8 @@ static struct {
 } g_x11 = {.shm.shmid = -1, .uses_shm = false};
 
 /* X11 error handler for XShmAttach: captures X11 errors during SHM attachment.
- * Returns 0 to ignore the error; we check the result via XShmAttach return value. */
+ * Returns 0 to ignore the error; we check the result via XShmAttach return
+ * value. */
 static int
 xshm_error_handler(Display *d, XErrorEvent *e) {
     (void)d; (void)e;
@@ -88,7 +90,8 @@ select_argb_visual(Display *display, Visual **out_visual, int *out_depth) {
 
 static bool
 init_display(void) {
-    /* Required for Xutf8LookupString to produce UTF-8 output and for XIM input */
+    /* Required for Xutf8LookupString to produce UTF-8 output and for XIM
+     * input */
     setlocale(LC_CTYPE, "");
     XSetLocaleModifiers("");
 
@@ -176,7 +179,8 @@ init_input_method(void) {
 }
 
 /* Allocates rendering buffer for given dimensions.
- * Tries XShm first (fast), falls back to heap-allocated XImage (always available). */
+ * Tries XShm first (fast), falls back to heap-allocated XImage (always
+ * available). */
 static bool
 resize_render(int w, int h) {
     XImage *old_img = g_x11.img;

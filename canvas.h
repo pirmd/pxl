@@ -88,7 +88,8 @@ pxl_canvas_clear(pxl_canvas_t *cnv) {
     pxl_rect_t sc = cnv->scissor;
     const pxl_buf_t *pb = cnv->pb;
 
-    /* Fast path: scissor covers entire buffer (implies sc.x==0 && sc.y==0 due to clipping) */
+    /* Fast path: scissor covers entire buffer (implies sc.x==0 && sc.y==0 due
+     * to clipping) */
     if (sc.w == pb->width && sc.h == pb->height) {
         /* Prevent integer overflow in memset size calculation */
         assert(pb->stride <= INT_MAX / (int)sizeof(pxl_t));

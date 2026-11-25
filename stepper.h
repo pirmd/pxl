@@ -9,7 +9,8 @@
  * Design:
  *   - ts->dt: Fixed timestep (0 = disabled). Configuration.
  *   - accumulator/alpha: Internal state.
- *   - Control (time_scale, paused) is external: caller computes scaled_frame_dt.
+ *   - Control (time_scale, paused) is external: caller computes
+ *     scaled_frame_dt.
  */
 typedef struct {
     double dt;            /* Fixed timestep (seconds). 0 = disabled. */

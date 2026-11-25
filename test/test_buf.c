@@ -5,8 +5,6 @@
 #include "buf.h"
 #include "color.h"
 
-/* pxl_calc_stride tests ------------------------------------------------------ */
-
 static void
 test_pxl_calc_stride_exact_multiples(void) {
     assert(pxl_calc_stride(0) == 0);
@@ -34,7 +32,6 @@ test_pxl_calc_stride_alignment_guarantee(void) {
     }
 }
 
-/* Fixture for pxl_buf_ptr tests -------------------------------------------- */
 #define FIXTURE_W 101
 #define FIXTURE_H 10
 #define FIXTURE_STRIDE 104  /* pxl_calc_stride(101) = 104 */
@@ -51,8 +48,6 @@ static inline void
 fixture_reset(void) {
     memset(g_buf_data, 0x00, sizeof(g_buf_data));
 }
-
-/* pxl_buf_ptr tests -------------------------------------------------------- */
 
 static void
 test_pxl_buf_ptr_basic_access(void) {
@@ -129,8 +124,6 @@ test_pxl_buf_ptr_grid_access(void) {
     }
 }
 
-/* pxl_buf_save_ppm tests ---------------------------------------------------- */
-
 static const char *PPM_TMP = "test_buf_save_ppm_tmp.ppm";
 
 static void
@@ -174,8 +167,6 @@ test_pxl_buf_save_ppm_io_error(void) {
     pxl_buf_t buf = { .data = data, .width = 1, .height = 1, .stride = 4 };
     assert(pxl_buf_save_ppm(&buf, "/nonexistent-dir-pxl/x.ppm") == -1);
 }
-
-/* Main -------------------------------------------------------------------- */
 
 int
 main(void) {

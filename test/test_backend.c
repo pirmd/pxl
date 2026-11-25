@@ -4,8 +4,6 @@
 #include "backend.h"
 #include "text.h"
 
-/* Lifecycle ---------------------------------------------------------------- */
-
 static void
 test_pxl_backend_init_invalid_params(void) {
     /* Title cannot be NULL */
@@ -48,8 +46,6 @@ test_pxl_backend_deinit_safety(void) {
     pxl_backend_deinit();
 }
 
-/* Flags -------------------------------------------------------------------- */
-
 static void
 test_pxl_backend_flags(void) {
     /* Hidden flag should work (avoids display artifacts) */
@@ -72,8 +68,6 @@ test_pxl_backend_flags(void) {
     assert(pxl_backend_init("test", 100, 100, PXL_BACKEND_CENTERED | PXL_BACKEND_VSYNC | PXL_BACKEND_HIDDEN) == PXL_SUCCESS);
     pxl_backend_deinit();
 }
-
-/* Utilities ---------------------------------------------------------------- */
 
 static void
 test_pxl_backend_get_window_size_basic(void) {
@@ -103,8 +97,9 @@ test_pxl_backend_get_window_size_fullscreen(void) {
 
 static void
 test_pxl_backend_large_buffer(void) {
-    /* Test that backend handles very large dimensions (beyond typical XShm limits).
-     * This verifies the fallback to heap-allocated buffer works correctly. */
+    /* Test that backend handles very large dimensions (beyond typical XShm
+     * limits). This verifies the fallback to heap-allocated buffer works
+     * correctly. */
     assert(pxl_backend_init("test", 2000, 2000, PXL_BACKEND_HIDDEN) == PXL_SUCCESS);
 
     pxl_buf_t pb;
@@ -156,8 +151,6 @@ test_pxl_backend_poll_events_valid_input(void) {
     pxl_backend_deinit();
 }
 
-/* Frame flow ---------------------------------------------------------------- */
-
 static void
 test_pxl_backend_frame_flow(void) {
     int w = 100, h = 100;
@@ -181,8 +174,6 @@ test_pxl_backend_frame_flow(void) {
 
     pxl_backend_deinit();
 }
-
-/* Text input ---------------------------------------------------------------- */
 
 static void
 test_pxl_backend_has_typed_text_empty(void) {
@@ -235,7 +226,8 @@ test_pxl_backend_get_typed_text_null_termination(void) {
 /* Example test from backend.h documentation */
 static void
 test_example_pxl_backend_get_typed_text(void) {
-    /* This test verifies the example in backend.h compiles and works as documented */
+    /* This test verifies the example in backend.h compiles and works as
+     * documented */
     assert(pxl_backend_init("test", 100, 100, PXL_BACKEND_HIDDEN) == PXL_SUCCESS);
 
     /* Example from backend.h: */
@@ -264,8 +256,6 @@ test_example_pxl_backend_get_typed_text(void) {
 
     pxl_backend_deinit();
 }
-
-/* Main --------------------------------------------------------------------- */
 
 int
 main(void) {
