@@ -6,7 +6,9 @@
 #include <stdint.h>
 
 /* Physical key codes represent physical keys and not characters: names
- * correspond to QWERTY keyboard layout positions. */
+ * correspond to QWERTY keyboard layout positions. The X11 backend derives
+ * them from the physical keycode, so the OS layout (AZERTY, ...) does not
+ * change key codes; only typed text (see backend.h) is layout-converted. */
 typedef enum {
     PXL_IN_UNKNOWN = 0,
 

@@ -493,6 +493,116 @@ pxl_backend_get_time(void) {
     return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
 }
 
+/* Positional mapping: key codes follow QWERTY physical positions (see
+ * input.h), independent of the OS layout. On Linux the X server uses evdev
+ * keycodes (keycode = evdev code + 8), so translate by keycode; keysyms are
+ * only a fallback for servers with a different keycode base. */
+static pxl_input_code_t
+x11_keycode_to_pxl_input_code(const KeyCode kc) {
+    switch (kc) {
+        case 9: return PXL_KEYB_ESCAPE;   /* evdev 1 */
+        case 10: return PXL_KEYB_1;   /* evdev 2 */
+        case 11: return PXL_KEYB_2;   /* evdev 3 */
+        case 12: return PXL_KEYB_3;   /* evdev 4 */
+        case 13: return PXL_KEYB_4;   /* evdev 5 */
+        case 14: return PXL_KEYB_5;   /* evdev 6 */
+        case 15: return PXL_KEYB_6;   /* evdev 7 */
+        case 16: return PXL_KEYB_7;   /* evdev 8 */
+        case 17: return PXL_KEYB_8;   /* evdev 9 */
+        case 18: return PXL_KEYB_9;   /* evdev 10 */
+        case 19: return PXL_KEYB_0;   /* evdev 11 */
+        case 20: return PXL_KEYB_MINUS;   /* evdev 12 */
+        case 21: return PXL_KEYB_EQUAL;   /* evdev 13 */
+        case 22: return PXL_KEYB_BACKSPACE;   /* evdev 14 */
+        case 23: return PXL_KEYB_TAB;   /* evdev 15 */
+        case 24: return PXL_KEYB_Q;   /* evdev 16 */
+        case 25: return PXL_KEYB_W;   /* evdev 17 */
+        case 26: return PXL_KEYB_E;   /* evdev 18 */
+        case 27: return PXL_KEYB_R;   /* evdev 19 */
+        case 28: return PXL_KEYB_T;   /* evdev 20 */
+        case 29: return PXL_KEYB_Y;   /* evdev 21 */
+        case 30: return PXL_KEYB_U;   /* evdev 22 */
+        case 31: return PXL_KEYB_I;   /* evdev 23 */
+        case 32: return PXL_KEYB_O;   /* evdev 24 */
+        case 33: return PXL_KEYB_P;   /* evdev 25 */
+        case 34: return PXL_KEYB_LEFT_BRACKET;   /* evdev 26 */
+        case 35: return PXL_KEYB_RIGHT_BRACKET;   /* evdev 27 */
+        case 36: return PXL_KEYB_ENTER;   /* evdev 28 */
+        case 37: return PXL_KEYB_LCTRL;   /* evdev 29 */
+        case 38: return PXL_KEYB_A;   /* evdev 30 */
+        case 39: return PXL_KEYB_S;   /* evdev 31 */
+        case 40: return PXL_KEYB_D;   /* evdev 32 */
+        case 41: return PXL_KEYB_F;   /* evdev 33 */
+        case 42: return PXL_KEYB_G;   /* evdev 34 */
+        case 43: return PXL_KEYB_H;   /* evdev 35 */
+        case 44: return PXL_KEYB_J;   /* evdev 36 */
+        case 45: return PXL_KEYB_K;   /* evdev 37 */
+        case 46: return PXL_KEYB_L;   /* evdev 38 */
+        case 47: return PXL_KEYB_SEMICOLON;   /* evdev 39 */
+        case 48: return PXL_KEYB_APOSTROPHE;   /* evdev 40 */
+        case 49: return PXL_KEYB_GRAVE_ACCENT;   /* evdev 41 */
+        case 50: return PXL_KEYB_LSHIFT;   /* evdev 42 */
+        case 51: return PXL_KEYB_BACKSLASH;   /* evdev 43 */
+        case 52: return PXL_KEYB_Z;   /* evdev 44 */
+        case 53: return PXL_KEYB_X;   /* evdev 45 */
+        case 54: return PXL_KEYB_C;   /* evdev 46 */
+        case 55: return PXL_KEYB_V;   /* evdev 47 */
+        case 56: return PXL_KEYB_B;   /* evdev 48 */
+        case 57: return PXL_KEYB_N;   /* evdev 49 */
+        case 58: return PXL_KEYB_M;   /* evdev 50 */
+        case 59: return PXL_KEYB_COMMA;   /* evdev 51 */
+        case 60: return PXL_KEYB_PERIOD;   /* evdev 52 */
+        case 61: return PXL_KEYB_SLASH;   /* evdev 53 */
+        case 62: return PXL_KEYB_RSHIFT;   /* evdev 54 */
+        case 63: return PXL_KEYB_KP_MULTIPLY;   /* evdev 55 */
+        case 64: return PXL_KEYB_LALT;   /* evdev 56 */
+        case 65: return PXL_KEYB_SPACE;   /* evdev 57 */
+        case 67: return PXL_KEYB_F1;   /* evdev 59 */
+        case 68: return PXL_KEYB_F2;   /* evdev 60 */
+        case 69: return PXL_KEYB_F3;   /* evdev 61 */
+        case 70: return PXL_KEYB_F4;   /* evdev 62 */
+        case 71: return PXL_KEYB_F5;   /* evdev 63 */
+        case 72: return PXL_KEYB_F6;   /* evdev 64 */
+        case 73: return PXL_KEYB_F7;   /* evdev 65 */
+        case 74: return PXL_KEYB_F8;   /* evdev 66 */
+        case 75: return PXL_KEYB_F9;   /* evdev 67 */
+        case 76: return PXL_KEYB_F10;   /* evdev 68 */
+        case 79: return PXL_KEYB_KP_7;   /* evdev 71 */
+        case 80: return PXL_KEYB_KP_8;   /* evdev 72 */
+        case 81: return PXL_KEYB_KP_9;   /* evdev 73 */
+        case 82: return PXL_KEYB_KP_SUBTRACT;   /* evdev 74 */
+        case 83: return PXL_KEYB_KP_4;   /* evdev 75 */
+        case 84: return PXL_KEYB_KP_5;   /* evdev 76 */
+        case 85: return PXL_KEYB_KP_6;   /* evdev 77 */
+        case 86: return PXL_KEYB_KP_ADD;   /* evdev 78 */
+        case 87: return PXL_KEYB_KP_1;   /* evdev 79 */
+        case 88: return PXL_KEYB_KP_2;   /* evdev 80 */
+        case 89: return PXL_KEYB_KP_3;   /* evdev 81 */
+        case 90: return PXL_KEYB_KP_0;   /* evdev 82 */
+        case 91: return PXL_KEYB_KP_DECIMAL;   /* evdev 83 */
+        case 95: return PXL_KEYB_F11;   /* evdev 87 */
+        case 96: return PXL_KEYB_F12;   /* evdev 88 */
+        case 104: return PXL_KEYB_KP_ENTER;   /* evdev 96 */
+        case 105: return PXL_KEYB_RCTRL;   /* evdev 97 */
+        case 106: return PXL_KEYB_KP_DIVIDE;   /* evdev 98 */
+        case 108: return PXL_KEYB_RALT;   /* evdev 100 */
+        case 110: return PXL_KEYB_HOME;   /* evdev 102 */
+        case 111: return PXL_KEYB_UP;   /* evdev 103 */
+        case 112: return PXL_KEYB_PAGE_UP;   /* evdev 104 */
+        case 113: return PXL_KEYB_LEFT;   /* evdev 105 */
+        case 114: return PXL_KEYB_RIGHT;   /* evdev 106 */
+        case 115: return PXL_KEYB_END;   /* evdev 107 */
+        case 116: return PXL_KEYB_DOWN;   /* evdev 108 */
+        case 117: return PXL_KEYB_PAGE_DOWN;   /* evdev 109 */
+        case 118: return PXL_KEYB_INSERT;   /* evdev 110 */
+        case 119: return PXL_KEYB_DELETE;   /* evdev 111 */
+        case 125: return PXL_KEYB_KP_EQUAL;   /* evdev 117 */
+        case 133: return PXL_KEYB_LSUPER;   /* evdev 125 */
+        case 134: return PXL_KEYB_RSUPER;   /* evdev 126 */
+        default: return PXL_IN_UNKNOWN;
+    }
+}
+
 static pxl_input_code_t
 x11_keysym_to_pxl_input_code(const KeySym sym) {
     switch (sym) {
@@ -524,9 +634,10 @@ x11_keysym_to_pxl_input_code(const KeySym sym) {
         case XK_space: return PXL_KEYB_SPACE;
         case XK_comma: return PXL_KEYB_COMMA;
         case XK_period: return PXL_KEYB_PERIOD;
-        case XK_slash: return PXL_KEYB_SLASH;
-        case XK_semicolon: return PXL_KEYB_SEMICOLON;
-        case XK_equal: return PXL_KEYB_EQUAL;
+        case XK_slash: case XK_question: return PXL_KEYB_SLASH;
+        case XK_semicolon: case XK_colon: return PXL_KEYB_SEMICOLON;
+        case XK_equal: case XK_plus: return PXL_KEYB_EQUAL;
+        case XK_minus: return PXL_KEYB_MINUS;
         case XK_bracketleft: return PXL_KEYB_LEFT_BRACKET;
         case XK_backslash: return PXL_KEYB_BACKSLASH;
         case XK_bracketright: return PXL_KEYB_RIGHT_BRACKET;
@@ -539,7 +650,7 @@ x11_keysym_to_pxl_input_code(const KeySym sym) {
         case XK_3: case XK_numbersign: case XK_quotedbl: return PXL_KEYB_3;
         case XK_4: case XK_dollar: case XK_apostrophe: return PXL_KEYB_4;
         case XK_5: case XK_percent: case XK_parenleft: return PXL_KEYB_5;
-        case XK_6: case XK_asciicircum: case XK_minus: return PXL_KEYB_6;
+        case XK_6: case XK_asciicircum: return PXL_KEYB_6;
         case XK_7: case XK_egrave: return PXL_KEYB_7;
         case XK_8: case XK_asterisk: case XK_underscore: return PXL_KEYB_8;
         case XK_9: case XK_ccedilla: return PXL_KEYB_9;
@@ -616,7 +727,10 @@ process_x11_event(XEvent *event, pxl_input_t *in) {
             break;
 
         case KeyPress: {
-            pxl_input_set(in, x11_keysym_to_pxl_input_code(XLookupKeysym(&event->xkey, 0)));
+            pxl_input_code_t code = x11_keycode_to_pxl_input_code(event->xkey.keycode);
+            if (code == PXL_IN_UNKNOWN)
+                code = x11_keysym_to_pxl_input_code(XLookupKeysym(&event->xkey, 0));
+            pxl_input_set(in, code);
 
             if (!g_x11.xic) return;
 
@@ -652,9 +766,13 @@ process_x11_event(XEvent *event, pxl_input_t *in) {
             break;
         }
 
-        case KeyRelease:
-            pxl_input_unset(in, x11_keysym_to_pxl_input_code(XLookupKeysym(&event->xkey, 0)));
+        case KeyRelease: {
+            pxl_input_code_t code = x11_keycode_to_pxl_input_code(event->xkey.keycode);
+            if (code == PXL_IN_UNKNOWN)
+                code = x11_keysym_to_pxl_input_code(XLookupKeysym(&event->xkey, 0));
+            pxl_input_unset(in, code);
             break;
+        }
 
         case ButtonPress: {
             pxl_input_code_t b = x11_button_to_pxl_input_code(event->xbutton.button);
