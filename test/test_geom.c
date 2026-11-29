@@ -13,6 +13,33 @@ test_min_max(void) {
 }
 
 static void
+test_rect_contains(void) {
+    pxl_rect_t r = {2, 3, 4, 5};
+    assert(pxl_rect_contains(&r, 2, 3));   /* top-left corner is inside */
+    assert(pxl_rect_contains(&r, 5, 7));   /* last point inside */
+    assert(!pxl_rect_contains(&r, 6, 3));  /* x + w exclusive */
+    assert(!pxl_rect_contains(&r, 2, 8));  /* y + h exclusive */
+    assert(!pxl_rect_contains(&r, 1, 3));
+    assert(!pxl_rect_contains(&r, 2, 2));
+    assert(!pxl_rect_contains(&r, -2, -3));
+}
+
+static void
+test_rect_contains_negative_origin(void) {
+    pxl_rect_t r = {-10, -10, 5, 5};
+    assert(pxl_rect_contains(&r, -10, -10));
+    assert(pxl_rect_contains(&r, -6, -6));
+    assert(!pxl_rect_contains(&r, -5, -10));  /* x + w exclusive */
+    assert(!pxl_rect_contains(&r, -11, -10));
+}
+
+static void
+test_rect_contains_empty(void) {
+    pxl_rect_t r = {0, 0, 0, 5};
+    assert(!pxl_rect_contains(&r, 0, 0));
+}
+
+static void
 test_clip_span_fully_outside(void) {
     pxl_span_t out;
     assert(!pxl_clip_span((pxl_span_t){-10, 5}, (pxl_span_t){0, 100}, &out));
@@ -71,6 +98,10 @@ test_clip_rect_partial(void) {
 int
 main(void) {
     test_min_max();
+
+    test_rect_contains();
+    test_rect_contains_negative_origin();
+    test_rect_contains_empty();
 
     test_clip_span_fully_outside();
     test_clip_span_fully_inside();

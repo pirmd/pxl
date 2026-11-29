@@ -11,6 +11,16 @@ typedef struct { int x, w; } pxl_span_t;
 static inline int pxl_min(int a, int b) { return (a < b) ? a : b; }
 static inline int pxl_max(int a, int b) { return (a < b) ? b : a; }
 
+/* True if (x, y) is inside r (far edges x + w and y + h exclusive). */
+static inline bool
+pxl_rect_contains(const pxl_rect_t *r, int x, int y) {
+    assert(r);
+    assert(r->w >= 0 && r->h >= 0);
+    assert(r->x <= INT_MAX - r->w && r->y <= INT_MAX - r->h);
+
+    return x >= r->x && x < r->x + r->w && y >= r->y && y < r->y + r->h;
+}
+
 /* Clip rect r to bounds. Returns true if intersection is non-empty. */
 static inline bool
 pxl_clip_rect(pxl_rect_t in, pxl_rect_t bounds, pxl_rect_t *out) {
