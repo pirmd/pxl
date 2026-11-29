@@ -124,10 +124,10 @@ test_pxl_buf_ptr_grid_access(void) {
     }
 }
 
-static const char *PPM_TMP = "test_buf_save_ppm_tmp.ppm";
+static const char *PPM_TMP = "test_buf_write_ppm_tmp.ppm";
 
 static void
-test_pxl_buf_save_ppm_roundtrip(void) {
+test_pxl_buf_write_ppm_roundtrip(void) {
     /* width 3 with stride 4: the padding column must not reach the file */
     pxl_t data[4 * 2];
     pxl_buf_t buf = { .data = data, .width = 3, .height = 2, .stride = 4 };
@@ -140,9 +140,12 @@ test_pxl_buf_save_ppm_roundtrip(void) {
     *pxl_buf_ptr(&buf, 1, 1) = pxl_argb(0xFF, 13, 14, 15);
     *pxl_buf_ptr(&buf, 2, 1) = pxl_argb(0xFF, 16, 17, 18);
 
-    assert(pxl_buf_save_ppm(&buf, PPM_TMP) == 0);
+    FILE *f = fopen(PPM_TMP, "wb");
+    assert(f);
+    assert(pxl_buf_write_ppm(&buf, f) == 0);
+    assert(fclose(f) == 0);
 
-    FILE *f = fopen(PPM_TMP, "rb");
+    f = fopen(PPM_TMP, "rb");
     assert(f);
     const char *hdr = "P6\n3 2\n255\n";
     char header[32];
@@ -162,10 +165,15 @@ test_pxl_buf_save_ppm_roundtrip(void) {
 }
 
 static void
-test_pxl_buf_save_ppm_io_error(void) {
+test_pxl_buf_write_ppm_io_error(void) {
     pxl_t data[4];
     pxl_buf_t buf = { .data = data, .width = 1, .height = 1, .stride = 4 };
-    assert(pxl_buf_save_ppm(&buf, "/nonexistent-dir-pxl/x.ppm") == -1);
+    /* /dev/full: every write fails (ENOSPC). Skip if absent. */
+    FILE *f = fopen("/dev/full", "wb");
+    if (!f)
+        return;
+    assert(pxl_buf_write_ppm(&buf, f) == -1);
+    fclose(f);
 }
 
 int
@@ -180,8 +188,8 @@ main(void) {
     test_pxl_buf_ptr_grid_access();
     test_pxl_buf_ptr_minimal_buffer();
 
-    test_pxl_buf_save_ppm_roundtrip();
-    test_pxl_buf_save_ppm_io_error();
+    test_pxl_buf_write_ppm_roundtrip();
+    test_pxl_buf_write_ppm_io_error();
 
     return 0;
 }

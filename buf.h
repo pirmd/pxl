@@ -4,6 +4,7 @@
 #include <assert.h>
 #include <limits.h>
 #include <stdint.h>
+#include <stdio.h>
 
 typedef uint32_t pxl_t;  /* 32-bit ARGB pixel */
 
@@ -49,7 +50,8 @@ pxl_buf_ptr(const pxl_buf_t *pb, int x, int y) {
 }
 
 /* Write the buffer as a binary P6 PPM (RGB; alpha dropped, a rendered frame
- * is opaque). Stride is honored. Returns 0 on success, -1 on I/O error. */
-int pxl_buf_save_ppm(const pxl_buf_t *pb, const char *path);
+ * is opaque) to an open stream. Stride is honored. The stream is left open.
+ * Returns 0 on success, -1 on I/O error. */
+int pxl_buf_write_ppm(const pxl_buf_t *pb, FILE *out);
 
 #endif
