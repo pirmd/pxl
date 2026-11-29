@@ -28,6 +28,10 @@
 # Backend selection: x11 (default) or sdl
 #PXL_BACKEND = sdl
 
+# Display backends smoke-tested by `make check` (default: x11 sdl, empty =
+# hermetic run, no display-backend tests)
+#PXL_CHECK_BACKENDS = x11
+
 # Backend library locations, if not found automatically or in the
 # default search path (see Makefile.inc for the pkg-config probe):
 #X11_CFLAGS = -I/usr/X11R6/include

@@ -15,6 +15,7 @@ Features:
 Build:
   make                  # Build libpxl.a (default backend: x11)
   make PXL_BACKEND=sdl  # Build with SDL2 backend
+  make PXL_BACKEND=null # Null backend: no display, for tests/CI
   make lint             # Static analysis with strict warnings (-Werror)
   make test             # Run unit tests found in test/
   make fuzz             # Run fuzz harnesses in fuzz/
@@ -82,8 +83,9 @@ Architecture:
     input.h        - Input state handling (keyboard, mouse, window events)
 
   Backend:
-    backend_sdl.c - SDL2 backend (do not activate VSYNC)
-    backend_x11.c - X11 backend (uses SHM, XIC extensions for performance)
+    backend_sdl.c  - SDL2 backend (do not activate VSYNC)
+    backend_x11.c  - X11 backend (uses SHM, XIC extensions for performance)
+    backend_null.c - Null backend (in-memory framebuffer, no display)
 
   Gfx:
     bitmask.h      - 1-bit per pixel mask for stencil/clip operations
@@ -114,8 +116,12 @@ Tools:
 
 
 Testing:
-  Run tests: 'make test', or 'make check' for the full suite (lint + tests +
-  fuzz + demos, both x11 and sdl backends, tools) via check.sh.
+  Run tests: 'make test', or 'make check'.
+
+  The suite (lint + tests + fuzz + demos + tools) runs on the null backend
+  (no display needed). check.sh then smoke-tests the backends listed in
+  PXL_CHECK_BACKENDS (default 'x11 sdl')
+
   Fuzz harnesses live in fuzz/ with their own Makefile and README.
 
 

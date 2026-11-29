@@ -1,8 +1,14 @@
 #include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include "backend.h"
 #include "text.h"
+
+static void
+log_to_stderr(const char *msg) {
+    fprintf(stderr, "%s\n", msg);
+}
 
 static void
 test_pxl_backend_init_invalid_params(void) {
@@ -259,6 +265,8 @@ test_example_pxl_backend_get_typed_text(void) {
 
 int
 main(void) {
+    pxl_set_log_fn(log_to_stderr);
+
     test_pxl_backend_init_invalid_params();
     test_pxl_backend_init_fullscreen_zero_size();
     test_pxl_backend_deinit_safety();

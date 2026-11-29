@@ -34,9 +34,13 @@ test: $(LIB)
 fuzz: $(LIB)
 	$(MAKE) -C fuzz fuzz
 
-# check: full gate (check.sh): lint + tests + demos, both backends, tools.
+# Display backends smoke-tested by `make check`.
+PXL_CHECK_BACKENDS ?= x11 sdl
+
+# check: full gate (check.sh): lint + tests + fuzz + demos + tools on the null
+# backend, plus smoke tests of $(PXL_CHECK_BACKENDS).
 check:
-	@sh ./check.sh
+	@PXL_CHECK_BACKENDS="$(PXL_CHECK_BACKENDS)" sh ./check.sh
 
 demo: $(LIB)
 	$(MAKE) -C demo
