@@ -7,6 +7,7 @@
 #include "bitmask.h"
 #include "buf.h"
 #include "canvas.h"
+#include "color.h"
 #include "geom.h"
 
 void
@@ -37,7 +38,12 @@ pxl_blit_rect(pxl_canvas_t *cnv, const pxl_buf_t *pb,
 
     assert(dst_rect.w <= pb->stride);
     for (int y = 0; y < dst_rect.h; ++y) {
-        memcpy(cnv_row, pb_row, (size_t)dst_rect.w * sizeof(pxl_t));
+        for (int x = 0; x < dst_rect.w; ++x) {
+            /* Alpha-0 source pixels are transparent: keep destination */
+            if (pxl_a(pb_row[x]) != 0) {
+                cnv_row[x] = pb_row[x];
+            }
+        }
         pb_row += pb->stride;
         cnv_row += cnv->pb->stride;
     }
@@ -266,8 +272,12 @@ pxl_blit_transformed(pxl_canvas_t *cnv, const pxl_buf_t *pb,
                 pb_r.y + pb_r.h - 1 - rel_y / scale :
                 pb_r.y + rel_y / scale;
 
-            /* Sequential write to destination */
-            *dst_row++ = *pxl_buf_ptr(pb, src_x, src_y);
+            /* Sequential write to destination; alpha 0 keeps dest pixel */
+            pxl_t src = *pxl_buf_ptr(pb, src_x, src_y);
+            if (pxl_a(src) != 0) {
+                *dst_row = src;
+            }
+            dst_row++;
         }
     }
 }

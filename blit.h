@@ -7,6 +7,8 @@
 #include "geom.h"
 
 /* Blit a rectangle from a pixel buffer to the canvas at (cnv_x, cnv_y).
+ * Source pixels with alpha 0 are skipped (destination pixel is kept);
+ * other pixels are copied as-is (no blending).
  * Caller must ensure pb_r is within pb bounds (asserted).
  */
 void pxl_blit_rect(pxl_canvas_t *cnv, const pxl_buf_t *pb,
@@ -36,6 +38,7 @@ void pxl_draw_bitmask_transformed(pxl_canvas_t *cnv, const pxl_bitmask_t *bm,
 
 /* Blit a rectangle from a pixel buffer with optional scaling and flipping.
  * scale must be >= 1.
+ * Source pixels with alpha 0 are skipped (destination pixel is kept).
  * If scale=1 and flip=PXL_FLIP_NONE, behaves like pxl_blit_rect().
  * Respects canvas offset and scissor.
  */

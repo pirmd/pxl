@@ -292,6 +292,127 @@ test_pxl_blit_rect_partially_clipped(void) {
 }
 
 static void
+test_pxl_blit_rect_alpha0_keeps_dest(void) {
+    fixture_reset();
+    src_buf_fill(&g_buf, COLOR_BLUE);
+
+    /* Source: left half opaque red, right half alpha 0 */
+    for (int y = 0; y < g_src_pb_10x10.height; y++) {
+        pxl_t *row = pxl_buf_ptr(&g_src_pb_10x10, 0, y);
+        for (int x = 0; x < g_src_pb_10x10.width; x++) {
+            row[x] = (x < 5) ? COLOR_RED : 0x00000000U;
+        }
+    }
+
+    pxl_rect_t pb_r = {0, 0, 10, 10};
+    int cnv_x = 5, cnv_y = 5;
+    pxl_blit_rect(&g_cnv, &g_src_pb_10x10, pb_r, cnv_x, cnv_y);
+
+    for (int y = 0; y < 20; ++y) {
+        for (int x = 0; x < 20; ++x) {
+            bool in_blit = is_drawn_inside_rect(x, y, cnv_x, cnv_y, pb_r.w, pb_r.h);
+            pxl_t want = (in_blit && x - cnv_x < 5) ? COLOR_RED : COLOR_BLUE;
+            assert(*pxl_buf_ptr(&g_buf, x, y) == want);
+        }
+    }
+}
+
+static void
+test_pxl_blit_rect_all_alpha0(void) {
+    fixture_reset();
+    src_buf_fill(&g_buf, COLOR_GREEN);
+    src_buf_fill(&g_src_pb_10x10, 0x00000000U);
+
+    pxl_rect_t pb_r = {0, 0, 10, 10};
+    pxl_blit_rect(&g_cnv, &g_src_pb_10x10, pb_r, 5, 5);
+
+    for (int y = 0; y < 20; ++y) {
+        for (int x = 0; x < 20; ++x) {
+            assert(*pxl_buf_ptr(&g_buf, x, y) == COLOR_GREEN);
+        }
+    }
+}
+
+static void
+test_pxl_blit_rect_partial_alpha_copied_as_is(void) {
+    fixture_reset();
+    src_buf_fill(&g_buf, COLOR_BLUE);
+    src_buf_fill(&g_src_pb_10x10, 0x80FF0000U);
+
+    pxl_rect_t pb_r = {0, 0, 10, 10};
+    pxl_blit_rect(&g_cnv, &g_src_pb_10x10, pb_r, 5, 5);
+
+    /* Partial alpha is not blended, copied verbatim */
+    assert(*pxl_buf_ptr(&g_buf, 7, 7) == 0x80FF0000U);
+}
+
+static void
+test_pxl_blit_rect_alpha0_with_scissor(void) {
+    fixture_reset();
+    pxl_canvas_set_scissor(&g_cnv, 5, 5, 10, 10);
+    src_buf_fill(&g_buf, COLOR_BLUE);
+
+    /* Source: even x opaque yellow, odd x alpha 0 */
+    for (int y = 0; y < g_src_pb_15x15.height; y++) {
+        pxl_t *row = pxl_buf_ptr(&g_src_pb_15x15, 0, y);
+        for (int x = 0; x < g_src_pb_15x15.width; x++) {
+            row[x] = (x % 2 == 0) ? COLOR_YELLOW : 0x00000000U;
+        }
+    }
+
+    pxl_rect_t pb_r = {0, 0, 15, 15};
+    pxl_blit_rect(&g_cnv, &g_src_pb_15x15, pb_r, 0, 0);
+
+    for (int y = 0; y < 20; ++y) {
+        for (int x = 0; x < 20; ++x) {
+            bool in_s = is_inside_scissor(x, y);
+            pxl_t want = (in_s && x % 2 == 0) ? COLOR_YELLOW : COLOR_BLUE;
+            assert(*pxl_buf_ptr(&g_buf, x, y) == want);
+        }
+    }
+}
+
+static void
+test_pxl_blit_transformed_alpha0_scale2(void) {
+    fixture_transform_reset();
+    src_buf_fill(&g_transform_buf, COLOR_BLUE);
+
+    memset(g_src_pb_8x8_data, 0x00, sizeof(g_src_pb_8x8_data));
+    *pxl_buf_ptr(&g_src_pb_8x8, 0, 0) = COLOR_RED;
+
+    pxl_rect_t pb_r = {0, 0, 2, 2};
+    pxl_blit_transformed(&g_transform_cnv, &g_src_pb_8x8, pb_r, 5, 5, 2,
+                         PXL_FLIP_NONE);
+
+    /* 4x4 dest block at (5,5): only the top-left 2x2 is red */
+    for (int dy = 0; dy < 4; dy++) {
+        for (int dx = 0; dx < 4; dx++) {
+            pxl_t want = (dx < 2 && dy < 2) ? COLOR_RED : COLOR_BLUE;
+            assert(*pxl_buf_ptr(&g_transform_buf, 5 + dx, 5 + dy) == want);
+        }
+    }
+}
+
+static void
+test_pxl_blit_transformed_alpha0_flip_h(void) {
+    fixture_transform_reset();
+    src_buf_fill(&g_transform_buf, COLOR_BLUE);
+
+    memset(g_src_pb_8x8_data, 0x00, sizeof(g_src_pb_8x8_data));
+    *pxl_buf_ptr(&g_src_pb_8x8, 0, 0) = COLOR_RED;
+
+    pxl_rect_t pb_r = {0, 0, 4, 1};
+    pxl_blit_transformed(&g_transform_cnv, &g_src_pb_8x8, pb_r, 2, 2, 1,
+                         PXL_FLIP_H);
+
+    /* source x=0 lands at dst x = 2 + (4-1-0) = 5 */
+    assert(*pxl_buf_ptr(&g_transform_buf, 5, 2) == COLOR_RED);
+    assert(*pxl_buf_ptr(&g_transform_buf, 2, 2) == COLOR_BLUE);
+    assert(*pxl_buf_ptr(&g_transform_buf, 3, 2) == COLOR_BLUE);
+    assert(*pxl_buf_ptr(&g_transform_buf, 4, 2) == COLOR_BLUE);
+}
+
+static void
 test_pxl_draw_bitmask_basic(void) {
     fixture_reset();
 
@@ -486,11 +607,11 @@ static void
 test_pxl_blit_transformed_flip_h(void) {
     fixture_transform_reset();
 
-    /* Fill source buffer with a pattern */
+    /* Fill source buffer with an opaque pattern */
     for (int y = 0; y < 8; y++) {
         pxl_t *row = pxl_buf_ptr(&g_src_pb_8x8, 0, y);
         for (int x = 0; x < 8; x++) {
-            row[x] = (pxl_t)(x * 100);
+            row[x] = 0xFF000000U | (pxl_t)(x * 100);
         }
     }
 
@@ -505,7 +626,7 @@ test_pxl_blit_transformed_flip_h(void) {
             int px = x + (7 - src_x); /* flipped destination position */
             int py = y + src_y;
             pxl_t got = *pxl_buf_ptr(&g_transform_buf, px, py);
-            pxl_t expected = (pxl_t)(src_x * 100); /* source[src_x] */
+            pxl_t expected = 0xFF000000U | (pxl_t)(src_x * 100);
             assert(got == expected);
         }
     }
@@ -515,11 +636,11 @@ static void
 test_pxl_blit_transformed_flip_v(void) {
     fixture_transform_reset();
 
-    /* Fill source buffer with a pattern */
+    /* Fill source buffer with an opaque pattern */
     for (int y = 0; y < 8; y++) {
         pxl_t *row = pxl_buf_ptr(&g_src_pb_8x8, 0, y);
         for (int x = 0; x < 8; x++) {
-            row[x] = (pxl_t)(y * 100);
+            row[x] = 0xFF000000U | (pxl_t)(y * 100);
         }
     }
 
@@ -533,7 +654,7 @@ test_pxl_blit_transformed_flip_v(void) {
             int px = x + src_x;
             int py = y + (7 - src_y); /* flipped destination position */
             pxl_t got = *pxl_buf_ptr(&g_transform_buf, px, py);
-            pxl_t expected = (pxl_t)(src_y * 100); /* source[src_y] */
+            pxl_t expected = 0xFF000000U | (pxl_t)(src_y * 100);
             assert(got == expected);
         }
     }
@@ -543,11 +664,11 @@ static void
 test_pxl_blit_transformed_scale_and_flip(void) {
     fixture_transform_reset();
 
-    /* Fill source buffer with a pattern */
+    /* Fill source buffer with an opaque pattern */
     for (int y = 0; y < 4; y++) {
         pxl_t *row = pxl_buf_ptr(&g_src_pb_8x8, 0, y);
         for (int x = 0; x < 4; x++) {
-            row[x] = (pxl_t)(y * 10 + x);
+            row[x] = 0xFF000000U | (pxl_t)(y * 10 + x);
         }
     }
 
@@ -559,7 +680,7 @@ test_pxl_blit_transformed_scale_and_flip(void) {
      * source[sx,sy] is drawn at x + (3-sx)*2, y + sy*2 */
     for (int sy = 0; sy < 4; sy++) {
         for (int sx = 0; sx < 4; sx++) {
-            pxl_t expected = (pxl_t)(sy * 10 + sx); /* source[sx,sy] */
+            pxl_t expected = 0xFF000000U | (pxl_t)(sy * 10 + sx);
             /* Each source pixel becomes a 2x2 block at flipped position */
             for (int dy = 0; dy < 2; dy++) {
                 for (int dx = 0; dx < 2; dx++) {
@@ -581,6 +702,10 @@ main(void) {
     test_pxl_blit_rect_fully_clipped();
     test_pxl_blit_rect_with_offset();
     test_pxl_blit_rect_partially_clipped();
+    test_pxl_blit_rect_alpha0_keeps_dest();
+    test_pxl_blit_rect_all_alpha0();
+    test_pxl_blit_rect_partial_alpha_copied_as_is();
+    test_pxl_blit_rect_alpha0_with_scissor();
 
     /* Bitmask draw tests */
     test_pxl_draw_bitmask_basic();
@@ -598,6 +723,8 @@ main(void) {
     test_pxl_blit_transformed_flip_h();
     test_pxl_blit_transformed_flip_v();
     test_pxl_blit_transformed_scale_and_flip();
+    test_pxl_blit_transformed_alpha0_scale2();
+    test_pxl_blit_transformed_alpha0_flip_h();
 
     return 0;
 }
