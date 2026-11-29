@@ -39,11 +39,11 @@ pxl_canvas_set_scissor(pxl_canvas_t *cnv, int x, int y, int w, int h) {
     assert(cnv && cnv->pb);
     assert(w >= 0 && h >= 0);
 
-    if (!pxl_clip_rect(
-            (pxl_rect_t){x, y, w, h},
-            (pxl_rect_t){0, 0, cnv->pb->width, cnv->pb->height},
-            &cnv->scissor
-        )) {
+    cnv->scissor = pxl_clip_rect(
+        (pxl_rect_t){x, y, w, h},
+        (pxl_rect_t){0, 0, cnv->pb->width, cnv->pb->height}
+    );
+    if (pxl_rect_is_empty(cnv->scissor)) {
         cnv->scissor = (pxl_rect_t){0};
     }
 }

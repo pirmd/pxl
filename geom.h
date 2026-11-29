@@ -21,15 +21,22 @@ pxl_rect_contains(const pxl_rect_t *r, int x, int y) {
     return x >= r->x && x < r->x + r->w && y >= r->y && y < r->y + r->h;
 }
 
-/* Clip rect r to bounds. Returns true if intersection is non-empty. */
+/* True if r covers no pixel (w or h <= 0). */
 static inline bool
-pxl_clip_rect(pxl_rect_t in, pxl_rect_t bounds, pxl_rect_t *out) {
+pxl_rect_is_empty(pxl_rect_t r) {
+    return r.w <= 0 || r.h <= 0;
+}
+
+/* Clip rect in to bounds; check the result with pxl_rect_is_empty. */
+static inline pxl_rect_t
+pxl_clip_rect(pxl_rect_t in, pxl_rect_t bounds) {
     assert(in.w >= 0 && in.h >= 0);
     assert(bounds.w >= 0 && bounds.h >= 0);
-    assert(out);
 
-    out->x = pxl_max(in.x, bounds.x);
-    out->y = pxl_max(in.y, bounds.y);
+    pxl_rect_t out;
+
+    out.x = pxl_max(in.x, bounds.x);
+    out.y = pxl_max(in.y, bounds.y);
 
     /* Assert to prevent integer overflow in edge calculations */
     assert(in.x <= INT_MAX - in.w);
@@ -37,28 +44,29 @@ pxl_clip_rect(pxl_rect_t in, pxl_rect_t bounds, pxl_rect_t *out) {
     assert(in.y <= INT_MAX - in.h);
     assert(bounds.y <= INT_MAX - bounds.h);
 
-    out->w = pxl_min(in.x + in.w, bounds.x + bounds.w) - out->x;
-    out->h = pxl_min(in.y + in.h, bounds.y + bounds.h) - out->y;
+    out.w = pxl_min(in.x + in.w, bounds.x + bounds.w) - out.x;
+    out.h = pxl_min(in.y + in.h, bounds.y + bounds.h) - out.y;
 
-    return out->w > 0 && out->h > 0;
+    return out;
 }
 
-/* Clip a span to bounds. Returns true if span is at least partially visible */
-static inline bool
-pxl_clip_span(pxl_span_t in, pxl_span_t bounds, pxl_span_t *out) {
+/* Clip span in to bounds; empty result has w <= 0. */
+static inline pxl_span_t
+pxl_clip_span(pxl_span_t in, pxl_span_t bounds) {
     assert(in.w >= 0);
     assert(bounds.w >= 0);
-    assert(out);
 
-    out->x = pxl_max(in.x, bounds.x);
+    pxl_span_t out;
+
+    out.x = pxl_max(in.x, bounds.x);
 
     /* Assert to prevent integer overflow in edge calculations */
     assert(in.x <= INT_MAX - in.w);
     assert(bounds.x <= INT_MAX - bounds.w);
 
-    out->w = pxl_min(in.x + in.w, bounds.x + bounds.w) - out->x;
+    out.w = pxl_min(in.x + in.w, bounds.x + bounds.w) - out.x;
 
-    return out->w > 0;
+    return out;
 }
 
 #endif /* PXL_GEOM_H */

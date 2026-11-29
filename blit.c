@@ -24,7 +24,8 @@ pxl_blit_rect(pxl_canvas_t *cnv, const pxl_buf_t *pb,
 
     pxl_rect_t dst_rect = {cnv_x, cnv_y, pb_r.w, pb_r.h};
 
-    if (!pxl_clip_rect(dst_rect, cnv->scissor, &dst_rect)) {
+    dst_rect = pxl_clip_rect(dst_rect, cnv->scissor);
+    if (pxl_rect_is_empty(dst_rect)) {
         return;
     }
 
@@ -56,7 +57,8 @@ pxl_draw_bitmask(pxl_canvas_t *cnv, const pxl_bitmask_t *bm,
     cnv_y += cnv->offset_y;
 
     pxl_rect_t dst_rect = {cnv_x, cnv_y, bm_r.w, bm_r.h};
-    if (!pxl_clip_rect(dst_rect, cnv->scissor, &dst_rect)) {
+    dst_rect = pxl_clip_rect(dst_rect, cnv->scissor);
+    if (pxl_rect_is_empty(dst_rect)) {
         return;
     }
 
@@ -176,8 +178,8 @@ pxl_draw_bitmask_transformed(pxl_canvas_t *cnv, const pxl_bitmask_t *bm,
     };
 
     /* Clip against scissor */
-    pxl_rect_t clipped;
-    if (!pxl_clip_rect(dst_rect, cnv->scissor, &clipped)) {
+    pxl_rect_t clipped = pxl_clip_rect(dst_rect, cnv->scissor);
+    if (pxl_rect_is_empty(clipped)) {
         return;  /* Completely outside scissor */
     }
 
@@ -243,8 +245,8 @@ pxl_blit_transformed(pxl_canvas_t *cnv, const pxl_buf_t *pb,
     };
 
     /* Clip against scissor */
-    pxl_rect_t clipped;
-    if (!pxl_clip_rect(dst_rect, cnv->scissor, &clipped)) {
+    pxl_rect_t clipped = pxl_clip_rect(dst_rect, cnv->scissor);
+    if (pxl_rect_is_empty(clipped)) {
         return;  /* Completely outside scissor */
     }
 

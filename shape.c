@@ -16,8 +16,9 @@ pxl_draw_span(pxl_canvas_t *cnv, int x, int y, int w) {
     assert(w >= 0);
     assert(y >= cnv->scissor.y && y < cnv->scissor.y + cnv->scissor.h);
 
-    pxl_span_t span;
-    if (!pxl_clip_span((pxl_span_t){x, w}, (pxl_span_t){cnv->scissor.x, cnv->scissor.w}, &span)) {
+    pxl_span_t bounds = {cnv->scissor.x, cnv->scissor.w};
+    pxl_span_t span = pxl_clip_span((pxl_span_t){x, w}, bounds);
+    if (span.w <= 0) {
         return;
     }
 
@@ -128,8 +129,8 @@ pxl_draw_rect(pxl_canvas_t *cnv, int x, int y, int w, int h) {
     x += cnv->offset_x;
     y += cnv->offset_y;
 
-    pxl_rect_t r;
-    if (!pxl_clip_rect((pxl_rect_t){x, y, w, h}, cnv->scissor, &r)) {
+    pxl_rect_t r = pxl_clip_rect((pxl_rect_t){x, y, w, h}, cnv->scissor);
+    if (pxl_rect_is_empty(r)) {
         return;
     }
 
@@ -185,8 +186,8 @@ pxl_fill_rect(pxl_canvas_t *cnv, int x, int y, int w, int h) {
     x += cnv->offset_x;
     y += cnv->offset_y;
 
-    pxl_rect_t r;
-    if (!pxl_clip_rect((pxl_rect_t){x, y, w, h}, cnv->scissor, &r)) {
+    pxl_rect_t r = pxl_clip_rect((pxl_rect_t){x, y, w, h}, cnv->scissor);
+    if (pxl_rect_is_empty(r)) {
         return;
     }
 
@@ -210,8 +211,9 @@ pxl_draw_circle(pxl_canvas_t *cnv, int x, int y, int r) {
     x += cnv->offset_x;
     y += cnv->offset_y;
 
-    pxl_rect_t bbox;
-    if (!pxl_clip_rect((pxl_rect_t){x - r, y - r, 2 * r + 1, 2 * r + 1}, cnv->scissor, &bbox)) {
+    pxl_rect_t src = {x - r, y - r, 2 * r + 1, 2 * r + 1};
+    pxl_rect_t bbox = pxl_clip_rect(src, cnv->scissor);
+    if (pxl_rect_is_empty(bbox)) {
         return;
     }
     const int y_start = bbox.y;
@@ -289,8 +291,9 @@ pxl_fill_circle(pxl_canvas_t *cnv, int x, int y, int r) {
     x += cnv->offset_x;
     y += cnv->offset_y;
 
-    pxl_rect_t bbox;
-    if (!pxl_clip_rect((pxl_rect_t){x - r, y - r, 2 * r + 1, 2 * r + 1}, cnv->scissor, &bbox)) {
+    pxl_rect_t src = {x - r, y - r, 2 * r + 1, 2 * r + 1};
+    pxl_rect_t bbox = pxl_clip_rect(src, cnv->scissor);
+    if (pxl_rect_is_empty(bbox)) {
         return;
     }
 
@@ -355,8 +358,9 @@ pxl_fill_triangle(pxl_canvas_t *cnv, int x0, int y0, int x1, int y1, int x2, int
     assert(max_x >= min_x && max_x - min_x <= INT_MAX - 1);
     assert(max_y >= min_y && max_y - min_y <= INT_MAX - 1);
 
-    pxl_rect_t bbox;
-    if (!pxl_clip_rect((pxl_rect_t){min_x, min_y, max_x - min_x + 1, max_y - min_y + 1}, cnv->scissor, &bbox)) {
+    pxl_rect_t src = {min_x, min_y, max_x - min_x + 1, max_y - min_y + 1};
+    pxl_rect_t bbox = pxl_clip_rect(src, cnv->scissor);
+    if (pxl_rect_is_empty(bbox)) {
         return;
     }
 
