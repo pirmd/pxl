@@ -44,6 +44,11 @@ typedef enum {
  * If PXL_BACKEND_FULLSCREEN flag is set, screen resolution is used and w and h
  * are ignored.
  * Otherwise, w and h must be > 0.
+ *
+ * Returns PXL_E_NO_DISPLAY when no display server is available (headless
+ * environment, or a fresh Xvfb not yet accepting connections under
+ * xvfb-run). This is an environment limitation, not a library bug; callers
+ * may skip display-dependent tests on this code.
  */
 pxl_err_t
 pxl_backend_init(const char *title, int w, int h, pxl_backend_flags_t flags);

@@ -28,8 +28,9 @@
 # Backend selection: x11 (default) or sdl
 #PXL_BACKEND = sdl
 
-# Display backends smoke-tested by `make check` (default: x11 sdl, empty =
-# hermetic run, no display-backend tests)
+# Display backends whose live test runs in `make check` (default: x11 sdl).
+# The rest of the gate always runs on the null backend (no display needed).
+# Drop a backend missing in your environment, e.g.:
 #PXL_CHECK_BACKENDS = x11
 
 # Backend library locations, if not found automatically or in the

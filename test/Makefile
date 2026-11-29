@@ -21,17 +21,13 @@ MALLOC_OPTIONS ?= SCFGJRU
 all: test
 
 test: $(TST)
-	@for t in $(TST); do \
-		MALLOC_OPTIONS='$(MALLOC_OPTIONS)' ./$${t} >/dev/null || { echo "$${t} FAIL"; exit 1; }; \
-		done
-
 
 .for t in $(TST)
 $(t): $(t).c $(PXL_DIR)/libpxl.a
 	$(CC) $(CFLAGS) $(t).c -o $@ $(LDFLAGS)
+	@MALLOC_OPTIONS='$(MALLOC_OPTIONS)' ./$@ || { echo "$@ FAIL"; exit 1; }
+.PHONY: $(t)
 .endfor
-
-${TST}: $(PXL_HDR)
 
 lint:
 	$(CC) -Werror -fsyntax-only $(CFLAGS) $(CFLAGS_LINT) *.c

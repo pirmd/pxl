@@ -4,7 +4,6 @@
 PXL_DIR ?= ${.CURDIR}
 .include "$(PXL_DIR)/pxl.mk"
 
-
 # Lint flags for every module
 CFLAGS_LINT ?= -Wall -Wextra -Wpedantic -Wshadow -Wvla -Wwrite-strings \
 	-Wold-style-definition -Wconversion

@@ -22,13 +22,13 @@ static struct {
     int text_buffer_len;
 } g_sdl;
 
-static bool
+static pxl_err_t
 init_display(void) {
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         pxl_log(SDL_GetError());
-        return false;
+        return PXL_E_NO_DISPLAY;
     }
-    return true;
+    return PXL_SUCCESS;
 }
 
 static bool
@@ -125,7 +125,8 @@ pxl_backend_init(const char *title, int w, int h, pxl_backend_flags_t flags) {
         return PXL_E_INVALID_PARAM;
     }
 
-    if (!init_display())                        goto fail;
+    pxl_err_t e = init_display();
+    if (e != PXL_SUCCESS)                       return e;
 
     if (flags & PXL_BACKEND_FULLSCREEN) {
         SDL_DisplayMode mode;

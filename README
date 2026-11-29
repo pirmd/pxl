@@ -19,7 +19,8 @@ Build:
   make lint             # Static analysis with strict warnings (-Werror)
   make test             # Run unit tests found in test/
   make fuzz             # Run fuzz harnesses in fuzz/
-  make check            # Full gate via check.sh (lint+tests+fuzz+demos)
+  make check            # Full gate, once per backend in PXL_CHECK_BACKENDS
+                        # (default 'x11 sdl'; null part needs no display)
   make demo             # Build demos found in demo/
   make tool             # Build tools found in tool/
   make clean            # Remove build artifacts (incl. the ones in demo, tools and test)
@@ -116,14 +117,20 @@ Tools:
 
 
 Testing:
-  Run tests: 'make test', or 'make check'.
+  'make test' runs the unit tests in test/.
+  'make fuzz' runs the fuzz harnesses in fuzz/ (own Makefile and README).
 
-  The suite (lint + tests + fuzz + demos + tools) runs on the null backend
-  (no display needed). check.sh then smoke-tests the backends listed in
-  PXL_CHECK_BACKENDS (default 'x11 sdl')
+  'make check' is the full gate: lint, unit tests, fuzz, demos, tools.
+  The backend-independent part runs once on the null backend (no display
+  needed). Then, for each display backend in PXL_CHECK_BACKENDS (default
+  'x11 sdl'), the backend sources are linted and test_backend runs live.
 
-  Fuzz harnesses live in fuzz/ with their own Makefile and README.
+  Override the backend list if one is missing in your environment:
+  'make check PXL_CHECK_BACKENDS="x11"'.
 
+  test_backend skips with a warning when no display server is available
+  (PXL_E_NO_DISPLAY, e.g. a fresh Xvfb under xvfb-run); any other failure
+  fails the gate.
 
 License:
   MIT. See LICENSE.

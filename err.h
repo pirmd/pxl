@@ -7,6 +7,7 @@ typedef enum {
     PXL_E_OUT_OF_MEM,
     PXL_E_BACKEND_INIT,
     PXL_E_BACKEND_FRAME,
+    PXL_E_NO_DISPLAY,
 } pxl_err_t;
 
 /* Return a static string describing the error code. */
@@ -18,6 +19,7 @@ pxl_err_to_string(pxl_err_t err) {
     case PXL_E_OUT_OF_MEM:     return "Out of memory";
     case PXL_E_BACKEND_INIT:   return "Backend initialization failed";
     case PXL_E_BACKEND_FRAME:  return "Backend frame failed";
+    case PXL_E_NO_DISPLAY:     return "No display available";
     default:                   return "Unknown error";
     }
 }

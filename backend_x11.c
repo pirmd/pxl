@@ -88,7 +88,7 @@ select_argb_visual(Display *display, Visual **out_visual, int *out_depth) {
     return false;
 }
 
-static bool
+static pxl_err_t
 init_display(void) {
     /* Required for Xutf8LookupString to produce UTF-8 output and for XIM
      * input */
@@ -98,9 +98,9 @@ init_display(void) {
     g_x11.display = XOpenDisplay(NULL);
     if (!g_x11.display) {
         pxl_log("XOpenDisplay failed");
-        return false;
+        return PXL_E_NO_DISPLAY;
     }
-    return true;
+    return PXL_SUCCESS;
 }
 
 static void
@@ -408,7 +408,8 @@ pxl_backend_init(const char *title, int w, int h, pxl_backend_flags_t flags) {
     }
 
     if (!g_x11.display) {
-        if (!init_display()) return PXL_E_BACKEND_INIT;
+        pxl_err_t e = init_display();
+        if (e != PXL_SUCCESS) return e;
     }
 
     if (flags & PXL_BACKEND_FULLSCREEN) {
@@ -498,7 +499,7 @@ pxl_backend_get_time(void) {
  * keycodes (keycode = evdev code + 8), so translate by keycode; keysyms are
  * only a fallback for servers with a different keycode base. */
 static pxl_input_code_t
-x11_keycode_to_pxl_input_code(const KeyCode kc) {
+x11_keycode_to_pxl_input_code(const unsigned int kc) {
     switch (kc) {
         case 9: return PXL_KEYB_ESCAPE;   /* evdev 1 */
         case 10: return PXL_KEYB_1;   /* evdev 2 */
