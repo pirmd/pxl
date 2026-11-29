@@ -24,6 +24,9 @@ echo "Linting..." >&2
 echo "Running tests..." >&2
 PXL_BACKEND=x11 "$MAKE" clean >/dev/null && PXL_BACKEND=x11 "$MAKE" test >/dev/null
 
+echo "Fuzzing (fixed seed)..." >&2
+"$MAKE" fuzz >/dev/null
+
 echo "Testing demo compilation..." >&2
 "$MAKE" demo >/dev/null
 

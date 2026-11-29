@@ -1,6 +1,8 @@
 #ifndef PXL_LAYOUT_H
 #define PXL_LAYOUT_H
 
+#include <stdint.h>
+
 #include "geom.h"
 
 /* Alignment flags */
@@ -17,28 +19,39 @@ typedef enum {
 /* Align a rectangle within container using PXL_ALIGN_* flags. */
 static inline pxl_rect_t
 pxl_align_rect(pxl_rect_t r, pxl_rect_t container, pxl_align_t align) {
-    assert(r.x <= INT_MAX - r.w);
-    assert(container.x <= INT_MAX - container.w);
-    assert(r.y <= INT_MAX - r.h);
-    assert(container.y <= INT_MAX - container.h);
+    /* int64 in the asserts: INT_MAX - w overflows int when w < 0 */
+    assert((int64_t)r.x + r.w <= INT_MAX);
+    assert((int64_t)container.x + container.w <= INT_MAX);
+    assert((int64_t)r.y + r.h <= INT_MAX);
+    assert((int64_t)container.y + container.h <= INT_MAX);
 
     pxl_rect_t out_r = r;
 
+    /* 64-bit intermediates: the asserts above cover x + w, but not the
+     * expressions below (container.x + container.w - r.w etc.), which can
+     * still overflow int. Compute wide, then assert the result fits. */
+    int64_t ox = r.x, oy = r.y;
+
     if (align & PXL_ALIGN_LEFT) {
-        out_r.x = container.x;
+        ox = container.x;
     } else if (align & PXL_ALIGN_H_CENTER) {
-        out_r.x = container.x + (container.w - r.w) / 2;
+        ox = (int64_t)container.x + ((int64_t)container.w - r.w) / 2;
     } else if (align & PXL_ALIGN_RIGHT) {
-        out_r.x = container.x + container.w - r.w;
+        ox = (int64_t)container.x + container.w - r.w;
     }
 
     if (align & PXL_ALIGN_TOP) {
-        out_r.y = container.y;
+        oy = container.y;
     } else if (align & PXL_ALIGN_V_CENTER) {
-        out_r.y = container.y + (container.h - r.h) / 2;
+        oy = (int64_t)container.y + ((int64_t)container.h - r.h) / 2;
     } else if (align & PXL_ALIGN_BOTTOM) {
-        out_r.y = container.y + container.h - r.h;
+        oy = (int64_t)container.y + container.h - r.h;
     }
+
+    assert(ox >= INT_MIN && ox <= INT_MAX);
+    assert(oy >= INT_MIN && oy <= INT_MAX);
+    out_r.x = (int)ox;
+    out_r.y = (int)oy;
 
     return out_r;
 }
@@ -56,8 +69,8 @@ static inline pxl_rect_t
 pxl_split_rect(pxl_rect_t *r, int d, pxl_side_t side) {
     assert(d >= 0);
     assert(r);
-    assert(r->x <= INT_MAX - r->w);
-    assert(r->y <= INT_MAX - r->h);
+    assert((int64_t)r->x + r->w <= INT_MAX);
+    assert((int64_t)r->y + r->h <= INT_MAX);
 
     pxl_rect_t out_r = *r;
 
@@ -98,19 +111,32 @@ pxl_split_rect(pxl_rect_t *r, int d, pxl_side_t side) {
  * grow. */
 static inline pxl_rect_t
 pxl_pad_rect(pxl_rect_t r, int pad_w, int pad_h) {
-    assert(r.x <= INT_MAX - r.w);
-    assert(r.y <= INT_MAX - r.h);
+    assert((int64_t)r.x + r.w <= INT_MAX);
+    assert((int64_t)r.y + r.h <= INT_MAX);
     assert(pad_w <= INT_MAX / 2);
     assert(pad_h <= INT_MAX / 2);
 
-    int out_w = r.w - 2 * pad_w;
-    int out_h = r.h - 2 * pad_h;
+    /* 64-bit intermediates: 2 * pad_w and r.w - 2 * pad_w can overflow
+     * int for values the asserts above do not exclude. */
+    int64_t out_w = (int64_t)r.w - 2 * (int64_t)pad_w;
+    int64_t out_h = (int64_t)r.h - 2 * (int64_t)pad_h;
+    int64_t out_x = (out_w > 0) ? (int64_t)r.x + pad_w
+                                 : (int64_t)r.x + r.w / 2;
+    int64_t out_y = (out_h > 0) ? (int64_t)r.y + pad_h
+                                 : (int64_t)r.y + r.h / 2;
+
+    assert(out_x >= INT_MIN && out_x <= INT_MAX);
+    assert(out_y >= INT_MIN && out_y <= INT_MAX);
+    if (out_w > 0)
+        assert(out_w <= INT_MAX);
+    if (out_h > 0)
+        assert(out_h <= INT_MAX);
 
     return (pxl_rect_t){
-        .x = (out_w > 0) ? r.x + pad_w : r.x + r.w / 2,
-        .y = (out_h > 0) ? r.y + pad_h : r.y + r.h / 2,
-        .w = (out_w > 0) ? out_w : 0,
-        .h = (out_h > 0) ? out_h : 0,
+        .x = (int)out_x,
+        .y = (int)out_y,
+        .w = (out_w > 0) ? (int)out_w : 0,
+        .h = (out_h > 0) ? (int)out_h : 0,
     };
 }
 

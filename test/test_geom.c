@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <limits.h>
 #include "geom.h"
 
 static void
@@ -107,6 +108,23 @@ test_clip_rect_partial(void) {
     assert(out.x == 0 && out.y == 0 && out.w == 30 && out.h == 30);
 }
 
+static void
+test_int_boundaries(void) {
+    /* edge lands exactly on INT_MIN: result w = INT_MIN, must not wrap */
+    pxl_rect_t out = pxl_clip_rect((pxl_rect_t){INT_MIN, 0, 0, 5},
+                                   (pxl_rect_t){0, 0, 100, 100});
+    assert(out.x == 0 && out.w == INT_MIN);
+
+    /* span edge exactly on INT_MIN */
+    pxl_span_t s = pxl_clip_span((pxl_span_t){INT_MIN, 0}, (pxl_span_t){0, 100});
+    assert(s.x == 0 && s.w == INT_MIN);
+
+    /* contains with INT_MIN origin */
+    pxl_rect_t r = {INT_MIN, 0, 5, 5};
+    assert(pxl_rect_contains(&r, INT_MIN + 4, 0));
+    assert(!pxl_rect_contains(&r, INT_MIN + 5, 0));
+}
+
 int
 main(void) {
     test_min_max();
@@ -124,6 +142,8 @@ main(void) {
     test_clip_rect_fully_inside();
     test_clip_rect_fully_outside();
     test_clip_rect_partial();
+
+    test_int_boundaries();
 
     return 0;
 }

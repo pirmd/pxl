@@ -24,12 +24,16 @@ lint:
 	shellcheck -s sh *.sh
 	$(CC) -Werror -fsyntax-only $(CFLAGS) $(CFLAGS_LINT) $(SRC) $(PXL_HDR)
 	$(MAKE) -C test lint
+	$(MAKE) -C fuzz lint
 	$(MAKE) -C demo lint
 	$(MAKE) -C tool lint
 
 test: $(LIB)
 	$(MAKE) -C test test
-	
+
+fuzz: $(LIB)
+	$(MAKE) -C fuzz fuzz
+
 # check: full gate (check.sh): lint + tests + demos, both backends, tools.
 check:
 	@sh ./check.sh
@@ -57,7 +61,8 @@ dist:
 clean:
 	rm -f *.o $(LIB) pxl-*.tar.gz
 	$(MAKE) -C test clean
+	$(MAKE) -C fuzz clean
 	$(MAKE) -C demo clean
 	$(MAKE) -C tool clean
 
-.PHONY: all lint test demo tool dist check clean
+.PHONY: all lint test fuzz demo tool dist check clean

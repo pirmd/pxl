@@ -17,6 +17,8 @@ Build:
   make PXL_BACKEND=sdl  # Build with SDL2 backend
   make lint             # Static analysis with strict warnings (-Werror)
   make test             # Run unit tests found in test/
+  make fuzz             # Run fuzz harnesses in fuzz/
+  make check            # Full gate via check.sh (lint+tests+fuzz+demos)
   make demo             # Build demos found in demo/
   make tool             # Build tools found in tool/
   make clean            # Remove build artifacts (incl. the ones in demo, tools and test)
@@ -113,7 +115,8 @@ Tools:
 
 Testing:
   Run tests: 'make test', or 'make check' for the full suite (lint + tests +
-  demos, both x11 and sdl backends, tools) via check.sh.
+  fuzz + demos, both x11 and sdl backends, tools) via check.sh.
+  Fuzz harnesses live in fuzz/ with their own Makefile and README.
 
 
 License:

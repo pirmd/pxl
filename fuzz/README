@@ -1,0 +1,36 @@
+# pxl fuzz harnesses
+
+Fuzz tests for the pure parts of pxl (no display needed).
+Each harness is a standalone binary with the same CLI:
+
+- no arguments: run with the built-in default seed and iteration count.
+  This is what `make fuzz` runs. Inputs come from an internal
+  xorshift32 PRNG (fuzz_rng.h), so runs are reproducible everywhere.
+- `seed iters`: run with an explicit seed and iteration count.
+- `stdin`: engine mode. Read one input from stdin, run one iteration.
+  This is the mode for zzuf and AFL:
+      zzuf -r 0.1 -s 0:200000 ./fuzz_clip_rect stdin < seed.bin
+      afl-fuzz -i in/ -o out/ -- ./fuzz_clip_rect stdin
+
+The stdin byte layout of each harness is documented above its main().
+
+Harnesses:
+
+- fuzz_blit: all canvas-writing primitives under random scissor/offset.
+  Checks canaries, the scissor invariant and per-pixel blit semantics.
+- fuzz_bitmask: pxl_draw_bitmask and pxl_draw_bitmask_transformed,
+  the 1bpp path used by text rendering.
+- fuzz_clip_rect: pxl_clip_rect and pxl_clip_span invariants.
+- fuzz_layout: layout.h helpers checked against an int64 reference.
+- fuzz_color_roundtrip: pxl_argb decompose/recompose must be identity.
+- fuzz_text_bounds: pxl_text_bounds width accumulator (overflow hunt).
+- fuzz_utf8: pxl_utf8_decode on arbitrary bytes.
+
+Commands:
+
+- `make fuzz` runs all harnesses with default seeds.
+- `make lint` type-checks them with -Werror.
+- For deeper checks, build one with sanitizers:
+      cc -std=c99 -g -O1 -fsanitize=address,undefined -I.. \
+         fuzz_blit.c ../libpxl.a -o /tmp/fuzz_blit
+      /tmp/fuzz_blit 777 30000

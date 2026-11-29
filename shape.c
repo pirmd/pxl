@@ -33,6 +33,12 @@ void
 pxl_draw_line(pxl_canvas_t *cnv, int x0, int y0, int x1, int y1) {
     assert(cnv);
 
+    /* Empty scissor: nothing can be drawn. Also required for the Y
+     * clipping below, which divides by (y0 - y1) and assumes the
+     * scissor has positive height (sc_y2 >= sc_y1). */
+    if (cnv->scissor.w <= 0 || cnv->scissor.h <= 0)
+        return;
+
     x0 += cnv->offset_x;
     y0 += cnv->offset_y;
     x1 += cnv->offset_x;
@@ -228,16 +234,19 @@ pxl_draw_circle(pxl_canvas_t *cnv, int x, int y, int r) {
     int d_e = 3;
     int d_se = -2 * r + 5;
 
-    /* Starting point (r, 0) - all have cy=0 so y+cy = y-cy = y */
+    /* Starting point (r, 0): cy == 0, so y+-cy == y, but the y+-cx
+     * points need their own Y check (y+cx can be far outside the
+     * scissor when r is large). */
     if (y >= y_start && y <= y_end) {
-        /* Direct pixel access (y already in scissor) */
-        if (x + cx >= sc_x1 && x + cx < sc_x2) *pxl_buf_ptr(cnv->pb, x + cx, y + cy) = cnv->color;
+        if (x + cx >= sc_x1 && x + cx < sc_x2) *pxl_buf_ptr(cnv->pb, x + cx, y) = cnv->color;
+        if (x - cx >= sc_x1 && x - cx < sc_x2) *pxl_buf_ptr(cnv->pb, x - cx, y) = cnv->color;
+    }
+    if (y + cx >= y_start && y + cx <= y_end) {
         if (x + cy >= sc_x1 && x + cy < sc_x2) *pxl_buf_ptr(cnv->pb, x + cy, y + cx) = cnv->color;
-        if (x - cx >= sc_x1 && x - cx < sc_x2) *pxl_buf_ptr(cnv->pb, x - cx, y + cy) = cnv->color;
         if (x - cy >= sc_x1 && x - cy < sc_x2) *pxl_buf_ptr(cnv->pb, x - cy, y + cx) = cnv->color;
-        if (x + cx >= sc_x1 && x + cx < sc_x2) *pxl_buf_ptr(cnv->pb, x + cx, y - cy) = cnv->color;
+    }
+    if (y - cx >= y_start && y - cx <= y_end) {
         if (x + cy >= sc_x1 && x + cy < sc_x2) *pxl_buf_ptr(cnv->pb, x + cy, y - cx) = cnv->color;
-        if (x - cx >= sc_x1 && x - cx < sc_x2) *pxl_buf_ptr(cnv->pb, x - cx, y - cy) = cnv->color;
         if (x - cy >= sc_x1 && x - cy < sc_x2) *pxl_buf_ptr(cnv->pb, x - cy, y - cx) = cnv->color;
     }
 

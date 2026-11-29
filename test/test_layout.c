@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <limits.h>
 #include "geom.h"
 #include "layout.h"
 
@@ -92,6 +93,21 @@ test_pxl_align_rect_preserves_dimensions(void) {
 }
 
 static void
+test_pxl_align_rect_int_boundaries(void) {
+    /* RIGHT: result lands exactly on INT_MAX (preconditions hold) */
+    pxl_rect_t r = {0, 0, 0, 5};
+    pxl_rect_t c = {INT_MAX - 200, 0, 200, 10};
+    pxl_rect_t a = pxl_align_rect(r, c, PXL_ALIGN_RIGHT | PXL_ALIGN_BOTTOM);
+    assert(a.x == INT_MAX);
+
+    /* BOTTOM: result lands exactly on INT_MIN */
+    pxl_rect_t r2 = {0, 0, 5, 100};
+    pxl_rect_t c2 = {0, INT_MIN + 100, 10, 0};
+    pxl_rect_t a2 = pxl_align_rect(r2, c2, PXL_ALIGN_BOTTOM);
+    assert(a2.y == INT_MIN);
+}
+
+static void
 test_pxl_split_rect_left(void) {
     pxl_rect_t r = {0, 0, 100, 50};
     pxl_rect_t out = pxl_split_rect(&r, 20, PXL_SIDE_LEFT);
@@ -154,6 +170,16 @@ test_pxl_pad_rect_too_large(void) {
     assert(out.x == 50 && out.y == 25 && out.w == 0 && out.h == 0);
 }
 
+static void
+test_pxl_pad_rect_int_boundaries(void) {
+    /* out_y lands exactly on INT_MIN with a growing (negative) pad */
+    pxl_rect_t r = {0, INT_MIN + 8, 5, 10};
+    pxl_rect_t p = pxl_pad_rect(r, -5, -8);
+    assert(p.y == INT_MIN);
+    assert(p.h == 26);
+    assert(p.x == -5 && p.w == 15);
+}
+
 int
 main(void) {
     /* pxl_align_rect tests */
@@ -162,6 +188,7 @@ main(void) {
     test_pxl_align_rect_right_bottom();
     test_pxl_align_rect_all_combinations();
     test_pxl_align_rect_preserves_dimensions();
+    test_pxl_align_rect_int_boundaries();
 
     /* pxl_split_rect tests */
     test_pxl_split_rect_left();
@@ -174,6 +201,7 @@ main(void) {
     test_pxl_pad_rect_normal();
     test_pxl_pad_rect_negative();
     test_pxl_pad_rect_too_large();
+    test_pxl_pad_rect_int_boundaries();
 
     return 0;
 }

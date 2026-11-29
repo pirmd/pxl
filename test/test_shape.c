@@ -800,6 +800,38 @@ test_draw_circle_max_safe_radius(void) {
 }
 
 static void
+test_draw_line_empty_scissor(void) {
+    /* Regression (found by test/fuzz/fuzz_blit.c): with an empty
+     * scissor, a line crossing the scissor origin divided by zero in
+     * the Y clipping (y0 - y1 == 0 after clamping to sc_y2). */
+    fixture_reset_scissor_extra(0, 0, 0, 0);
+    pxl_canvas_set_color(&g_cnv_extra, 0xFFFF0000);
+    pxl_draw_line(&g_cnv_extra, 230, 132, -175, -1);
+    assert(buf_is_empty_extra());
+}
+
+static void
+test_draw_circle_large_r_partial_scissor(void) {
+    /* Regression test (found by test/fuzz/fuzz_blit.c): with a radius
+     * larger than the scissor, the starting point's y +- r pixels were
+     * written without a Y check, outside the scissor (and outside the
+     * buffer when y + r >= height). */
+    fixture_reset_scissor_extra(10, 10, 20, 20);
+
+    pxl_canvas_set_color(&g_cnv_extra, 0xFFFF0000);
+    pxl_draw_circle(&g_cnv_extra, 15, 25, 80);
+
+    /* Nothing may be drawn outside the scissor */
+    const pxl_rect_t *s = &g_cnv_extra.scissor;
+    for (int y = 0; y < FIXTURE_H_EXTRA; y++) {
+        for (int x = 0; x < FIXTURE_W_EXTRA; x++) {
+            if (x < s->x || x >= s->x + s->w || y < s->y || y >= s->y + s->h)
+                assert(buf_get_extra(x, y) == 0);
+        }
+    }
+}
+
+static void
 test_fill_triangle_large_coords(void) {
     /* Test that bounding box doesn't overflow with large but valid coords */
     fixture_reset_extra();
@@ -820,6 +852,7 @@ main(void) {
     test_pxl_draw_line_outside_scissor();
     test_pxl_draw_line_with_offset();
     test_pxl_draw_line_with_negative_offset();
+    test_draw_line_empty_scissor();
 
     /* Rect tests */
     test_pxl_draw_rect_basic();
@@ -863,6 +896,7 @@ main(void) {
 
     /* Assertion/edge case coverage */
     test_draw_circle_max_safe_radius();
+    test_draw_circle_large_r_partial_scissor();
     test_fill_triangle_large_coords();
 
     return 0;
