@@ -258,6 +258,78 @@ test_pxl_draw_tile_with_offset_and_scissor(void) {
     pxl_canvas_reset_scissor(&g_cnv);
 }
 
+static void
+test_pxl_draw_tile_transformed_scale(void) {
+    fixture_reset();
+
+    /* Tile 0 at (4, 4) with scale 2: 8x8 tile -> 16x16 block */
+    pxl_draw_tile_transformed(&g_cnv, &g_ts, 0, 4, 4, 2, PXL_FLIP_NONE);
+
+    pxl_t expected = *pxl_buf_ptr(&g_atlas, 0, 0);
+    for (int y = 4; y < 20; y++)
+        for (int x = 4; x < 20; x++)
+            assert(*pxl_buf_ptr(&g_pb, x, y) == expected);
+
+    /* Nothing outside the scaled block */
+    assert(!has_pixels_in_rect((pxl_rect_t){0, 0, 4, 32}));
+    assert(!has_pixels_in_rect((pxl_rect_t){20, 0, 12, 32}));
+    assert(!has_pixels_in_rect((pxl_rect_t){0, 20, 32, 12}));
+}
+
+static void
+test_pxl_draw_tile_transformed_flip(void) {
+    /* Local 1-tile atlas, 2x2, distinct pixels:
+     *   (0,0)=A (1,0)=B
+     *   (0,1)=C (1,1)=D */
+    static pxl_t data[4];
+    pxl_buf_t atlas = { .data = data, .width = 2, .height = 2, .stride = 2 };
+    pxl_tileset_t ts = { &atlas, 2, 2, 1, 1 };
+    const pxl_t A = 0xFF000001, B = 0xFF000002;
+    const pxl_t C = 0xFF000003, D = 0xFF000004;
+    data[0] = A; data[1] = B; data[2] = C; data[3] = D;
+
+    fixture_reset();
+    pxl_draw_tile_transformed(&g_cnv, &ts, 0, 0, 0, 1, PXL_FLIP_NONE);
+    assert(*pxl_buf_ptr(&g_pb, 0, 0) == A && *pxl_buf_ptr(&g_pb, 1, 0) == B);
+    assert(*pxl_buf_ptr(&g_pb, 0, 1) == C && *pxl_buf_ptr(&g_pb, 1, 1) == D);
+
+    fixture_reset();
+    pxl_draw_tile_transformed(&g_cnv, &ts, 0, 0, 0, 1, PXL_FLIP_H);
+    assert(*pxl_buf_ptr(&g_pb, 0, 0) == B && *pxl_buf_ptr(&g_pb, 1, 0) == A);
+    assert(*pxl_buf_ptr(&g_pb, 0, 1) == D && *pxl_buf_ptr(&g_pb, 1, 1) == C);
+
+    fixture_reset();
+    pxl_draw_tile_transformed(&g_cnv, &ts, 0, 0, 0, 1, PXL_FLIP_V);
+    assert(*pxl_buf_ptr(&g_pb, 0, 0) == C && *pxl_buf_ptr(&g_pb, 1, 0) == D);
+    assert(*pxl_buf_ptr(&g_pb, 0, 1) == A && *pxl_buf_ptr(&g_pb, 1, 1) == B);
+
+    /* H+V at scale 2: each source pixel becomes a mirrored 2x2 block */
+    fixture_reset();
+    pxl_draw_tile_transformed(&g_cnv, &ts, 0, 0, 0, 2, PXL_FLIP_H | PXL_FLIP_V);
+    assert(*pxl_buf_ptr(&g_pb, 0, 0) == D && *pxl_buf_ptr(&g_pb, 1, 0) == D);
+    assert(*pxl_buf_ptr(&g_pb, 2, 0) == C && *pxl_buf_ptr(&g_pb, 3, 0) == C);
+    assert(*pxl_buf_ptr(&g_pb, 0, 3) == B && *pxl_buf_ptr(&g_pb, 3, 3) == A);
+}
+
+static void
+test_pxl_draw_sprite_transformed(void) {
+    fixture_reset();
+
+    /* Sprite with custom frames [5, 9]; frame 1 = tile 9 */
+    uint16_t frames[] = {5, 9};
+    pxl_sprite_t sprite = {0, 2, frames};
+
+    /* Tile 9 at (2, 2), scale 2 -> 16x16 block of tile 9's color */
+    pxl_draw_sprite_transformed(&g_cnv, &g_ts, &sprite, 1, 2, 2, 2, PXL_FLIP_NONE);
+
+    pxl_t expected = *pxl_buf_ptr(&g_atlas, (9 % ATLAS_COLS) * TILE_W,
+                                 (9 / ATLAS_COLS) * TILE_H);
+    for (int y = 2; y < 18; y++)
+        for (int x = 2; x < 18; x++)
+            assert(*pxl_buf_ptr(&g_pb, x, y) == expected);
+    assert(!has_pixels_in_rect((pxl_rect_t){0, 0, 2, 32}));
+}
+
 int
 main(void) {
     fixture_setup();
@@ -270,6 +342,9 @@ main(void) {
     test_pxl_draw_sprite_sequential();
     test_pxl_draw_sprite_custom_frames();
     test_pxl_draw_tile_with_offset_and_scissor();
+    test_pxl_draw_tile_transformed_scale();
+    test_pxl_draw_tile_transformed_flip();
+    test_pxl_draw_sprite_transformed();
 
     return 0;
 }

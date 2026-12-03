@@ -6,7 +6,8 @@
 #include "tileset.h"
 
 void
-pxl_draw_tile(pxl_canvas_t *cnv, const pxl_tileset_t *ts, int tile_idx, int x, int y) {
+pxl_draw_tile_transformed(pxl_canvas_t *cnv, const pxl_tileset_t *ts,
+        int tile_idx, int x, int y, int scale, pxl_flip_t flip) {
     assert(cnv && cnv->pb);
     assert(ts && ts->atlas && ts->atlas->data);
     assert(ts->tile_w > 0 && ts->tile_h > 0);
@@ -17,6 +18,7 @@ pxl_draw_tile(pxl_canvas_t *cnv, const pxl_tileset_t *ts, int tile_idx, int x, i
     assert(ts->tile_w * ts->cols <= ts->atlas->width);
     assert(ts->tile_h * ts->rows <= ts->atlas->height);
     assert(tile_idx >= 0 && tile_idx < ts->cols * ts->rows);
+    assert(scale >= 1);
 
     /* Map linear tile index to grid coordinates: column = idx % cols,
      * row = idx / cols */
@@ -30,5 +32,5 @@ pxl_draw_tile(pxl_canvas_t *cnv, const pxl_tileset_t *ts, int tile_idx, int x, i
         .h = ts->tile_h
     };
 
-    pxl_blit_rect(cnv, ts->atlas, src_rect, x, y);
+    pxl_blit_transformed(cnv, ts->atlas, src_rect, x, y, scale, flip);
 }

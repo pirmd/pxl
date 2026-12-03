@@ -101,10 +101,10 @@ Architecture:
     app.h          - App management: frame management, input, poll/wait event modes
     layout.h       - Layout helpers
     stepper.h      - Time-stepped physics loop helper (fixed timestep, interpolation)
-
-  Deprecated (will be removed in next version):
-    camera.h       - Offset-based camera management helpers (use canvas offset directly)
     tileset.h/c    - Tile rendering: grid atlas (tileset) + animation frames (sprite) (use pxl_blit_rect directly)
+
+  Deprecated (might be removed in next version):
+    camera.h       - Offset-based camera management helpers (use canvas offset directly)
     timer.h        - Countdown timer helpers (use a double variable directly)
 
 
