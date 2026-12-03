@@ -110,7 +110,7 @@ generate_header(FILE *out, const pxl_font_header_data_t *d, bool subfont_only) {
         fprintf(out, "#ifndef PXL_FONT_%s_H\n", upper_name);
         fprintf(out, "#define PXL_FONT_%s_H\n\n", upper_name);
         fprintf(out, "#include <stdint.h>\n");
-        fprintf(out, "#include \"text.h\"\n\n");
+        fprintf(out, "#include \"font.h\"\n\n");
     }
 
     if (d->glyph_widths) {

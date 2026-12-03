@@ -94,8 +94,12 @@ Architecture:
     canvas.h       - Drawing surface with color, scissor, translation offset, clear, blit
     color.h        - ARGB8888 color creation and component extraction
     shape.h/c      - 2D primitives (line, rect, circle, triangle, outline + filled)
-    text.h/c       - Text rendering with mono or proportional LSB bitmask fonts, alignment, and transformations
-    text_basic.h/c - ASCII text rendering with built-in 8x8 font (char, string, bounds)
+    font.h         - pxl_font_t font type
+    font_8x8.h     - Built-in 8x8 bitmap raw data
+    text.h/c       - Text rendering with mono or proportional LSB bitmask fonts,
+                     alignment, and transformations; exports the built-in 8x8
+                     font as pxl_font_ascii_8x8
+    text_basic.h/c - ASCII text rendering with the built-in 8x8 font (char, string, bounds)
 
   Framework:
     app.h          - App management: frame management, input, poll/wait event modes

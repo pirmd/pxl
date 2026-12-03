@@ -103,7 +103,7 @@ test_normal_mode(void) {
 
     /* Check includes */
     assert(strstr(output, "#include <stdint.h>") != NULL);
-    assert(strstr(output, "#include \"text.h\"") != NULL);
+    assert(strstr(output, "#include \"font.h\"") != NULL);
 
     /* Check font definition */
     assert(strstr(output, "const pxl_font_t test_font") != NULL);

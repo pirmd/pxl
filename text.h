@@ -6,29 +6,13 @@
 #include <stdint.h>
 
 #include "blit.h"
-#include "bitmask.h"
 #include "canvas.h"
+#include "font.h"
 #include "geom.h"
 
-/* Font: bitmask + metadata. Characters stored sequentially by rune.
- * Optional per-glyph arrays enable variable-width fonts (NULL = monospace).
- * Covers a single contiguous rune range [rune_start, rune_end].
- */
-typedef struct {
-    pxl_bitmask_t  bitmask;         /* Bitmask data (LSB=leftmost) */
-
-    uint32_t       rune_start;      /* First rune in the font */
-    uint32_t       rune_end;        /* Last rune in the font (inclusive) */
-    uint32_t       fallback_rune;   /* Fallback character (0 = skip) */
-    int            tracking;        /* Extra horizontal space (pixels, added to glyph advance) */
-    int            leading;         /* Vertical line spacing (pixels, baseline to baseline, excludes glyph_height) */
-
-    int            glyph_height;    /* Glyph height (pixels) */
-    const uint8_t *glyph_widths;    /* Per-glyph widths (NULL = use bitmask.width) */
-    const uint8_t *glyph_advances;  /* Per-glyph advances (NULL = use glyph_widths or bitmask.width) */
-    const int8_t  *glyph_offsets_x; /* Per-glyph X offsets (NULL = 0) */
-    const int8_t  *glyph_offsets_y; /* Per-glyph Y offsets (NULL = 0) */
-} pxl_font_t;
+/* The built-in 8x8 ASCII font (raw bitmap in font_8x8.h), ready to plug into
+ * a pxl_writer_t. */
+extern const pxl_font_t pxl_font_ascii_8x8;
 
 typedef struct {
     const pxl_font_t **fonts;      /* Borrowed: array and fonts must outlive the writer */

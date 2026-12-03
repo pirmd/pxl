@@ -1,5 +1,5 @@
-#ifndef PXL_FONT_ASCII_H
-#define PXL_FONT_ASCII_H
+#ifndef PXL_TEXT_BASIC_H
+#define PXL_TEXT_BASIC_H
 
 #include "canvas.h"
 #include "geom.h"  /* for pxl_rect_t */
@@ -41,4 +41,4 @@ pxl_char_bounds(unsigned char c);
 pxl_rect_t
 pxl_str_bounds(const char *str);
 
-#endif /* PXL_FONT_ASCII_H */
+#endif /* PXL_TEXT_BASIC_H */

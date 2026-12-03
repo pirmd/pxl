@@ -22,6 +22,7 @@
 #include "text_basic.h"
 
 /* Text */
+#include "font.h"
 #include "text.h"
 
 /* Framework */

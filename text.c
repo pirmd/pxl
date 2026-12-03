@@ -1,9 +1,32 @@
 #include <assert.h>
 #include <stdbool.h>
+#include <stddef.h>  /* for NULL */
+#include <stdint.h>  /* for uint8_t */
 
 #include "blit.h"
+#include "font_8x8.h"
 #include "geom.h"
 #include "text.h"
+
+/* The built-in 8x8 font as a pxl_font_t (raw bitmap in font_8x8.h). */
+#define ASCII_8X8_NRUNES (PXL_FONT_8X8_RUNE_LAST - PXL_FONT_8X8_RUNE_FIRST + 1)
+
+const pxl_font_t pxl_font_ascii_8x8 = {
+    .bitmask = {.data = (const uint8_t *)pxl_font_8x8_bitmap,
+                .width = PXL_FONT_8X8_GLYPH_W,
+                .height = ASCII_8X8_NRUNES * PXL_FONT_8X8_GLYPH_H,
+                .stride = (PXL_FONT_8X8_GLYPH_W + 7) / 8},
+    .rune_start = PXL_FONT_8X8_RUNE_FIRST,
+    .rune_end = PXL_FONT_8X8_RUNE_LAST,
+    .fallback_rune = '?',
+    .tracking = PXL_FONT_8X8_ADVANCE_X - PXL_FONT_8X8_GLYPH_W,
+    .leading = PXL_FONT_8X8_ADVANCE_Y,
+    .glyph_height = PXL_FONT_8X8_GLYPH_H,
+    .glyph_widths = NULL,
+    .glyph_advances = NULL,
+    .glyph_offsets_x = NULL,
+    .glyph_offsets_y = NULL,
+};
 
 /* Writer helper: find a rune in the writer's font list.
  * Tries each font in order. If found, returns the font, actual rune (after
