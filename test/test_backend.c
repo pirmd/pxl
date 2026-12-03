@@ -66,27 +66,41 @@ test_pxl_backend_init_fullscreen_zero_size(void) {
 
 static void
 test_pxl_backend_deinit_safety(void) {
+    int w, h;
+
     /* Deinit without prior init should not crash */
     pxl_backend_deinit();
 
-    /* Double deinit should not crash */
+    /* Double deinit should not crash, and the backend can be re-initialized */
     if (!init_or_skip(100, 100, PXL_BACKEND_HIDDEN)) return;
     pxl_backend_deinit();
+    pxl_backend_deinit();
+    if (!init_or_skip(100, 100, PXL_BACKEND_HIDDEN)) return;
+    pxl_backend_get_window_size(&w, &h);
+    assert(w == 100 && h == 100);
     pxl_backend_deinit();
 }
 
 static void
 test_pxl_backend_flags(void) {
+    int w, h;
+
     /* Hidden flag should work (avoids display artifacts) */
     if (!init_or_skip(100, 100, PXL_BACKEND_HIDDEN)) return;
+    pxl_backend_get_window_size(&w, &h);
+    assert(w == 100 && h == 100);
     pxl_backend_deinit();
 
     /* Fullscreen flag should work (even if not visible due to HIDDEN) */
     if (!init_or_skip(100, 100, PXL_BACKEND_FULLSCREEN | PXL_BACKEND_HIDDEN)) return;
+    pxl_backend_get_window_size(&w, &h);
+    assert(w > 0 && h > 0);
     pxl_backend_deinit();
 
     /* Centered flag should work */
     if (!init_or_skip(100, 100, PXL_BACKEND_CENTERED | PXL_BACKEND_HIDDEN)) return;
+    pxl_backend_get_window_size(&w, &h);
+    assert(w == 100 && h == 100);
     pxl_backend_deinit();
 
     /* VSYNC flag should work (may be ignored by some backends) */
@@ -95,6 +109,8 @@ test_pxl_backend_flags(void) {
 
     /* Combined flags should work */
     if (!init_or_skip(100, 100, PXL_BACKEND_CENTERED | PXL_BACKEND_VSYNC | PXL_BACKEND_HIDDEN)) return;
+    pxl_backend_get_window_size(&w, &h);
+    assert(w == 100 && h == 100);
     pxl_backend_deinit();
 }
 
@@ -163,6 +179,10 @@ test_pxl_backend_poll_events_valid_input(void) {
 
     pxl_input_t input_state = {0};
     pxl_backend_poll_events(&input_state);
+
+    /* No events on a fresh hidden window: no key may be active */
+    assert(!pxl_input_state(&input_state, PXL_KEYB_A));
+    assert(!pxl_input_state(&input_state, PXL_KEYB_ESCAPE));
 
     pxl_backend_deinit();
 }

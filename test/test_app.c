@@ -156,6 +156,22 @@ test_example_pxl_app_init(void) {
 }
 
 /* Main */
+static void
+test_app_dt(void) {
+    pxl_app_t app = {0};
+    app.frame_dt = 0.016;
+    app.time_scale = 2.0f;
+    app.paused = false;
+    assert(pxl_app_dt(&app) == 0.032);
+
+    app.paused = true;
+    assert(pxl_app_dt(&app) == 0.0);
+
+    app.paused = false;
+    app.time_scale = 0.0f;
+    assert(pxl_app_dt(&app) == 0.0);
+}
+
 int
 main(void) {
     test_app_transitions_active();
@@ -165,6 +181,7 @@ main(void) {
     test_app_mouse_wheel_reset();
     test_app_should_close();
     test_app_physics_disabled();
+    test_app_dt();
 
     /* Config tests */
     test_app_cfg_basic();

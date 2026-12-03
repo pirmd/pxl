@@ -2,7 +2,7 @@
 
 TST  = test_buf test_input test_backend test_canvas test_geom test_shape test_blit test_text_basic
 TST += test_text test_font test_tileset test_stepper test_app test_timer test_layout
-TST += test_color
+TST += test_color test_err
 
 PXL_DIR = ${.CURDIR:H}
 
