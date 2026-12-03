@@ -28,6 +28,13 @@ const pxl_font_t pxl_font_ascii_8x8 = {
     .glyph_offsets_y = NULL,
 };
 
+/* Tab stop advance in pixels. */
+static int
+writer_tab_advance(const pxl_writer_t *w) {
+    assert(w && w->font_count > 0);
+    return w->tab_width * (w->fonts[0]->bitmask.width + w->tracking);
+}
+
 /* Writer helper: find a rune in the writer's font list.
  * Tries each font in order. If found, returns the font, actual rune (after
  * fallback), and glyph index.
@@ -160,7 +167,7 @@ pxl_draw_rune(pxl_canvas_t *cnv, pxl_writer_t *w, uint32_t rune) {
         return;
 
     case '\t':
-        w->x += pxl_tab_advance(w);
+        w->x += writer_tab_advance(w);
         return;
     }
 
@@ -229,7 +236,7 @@ pxl_text_bounds(const pxl_writer_t *w, const char *txt) {
                 continue;
 
             case '\t':
-                width += pxl_tab_advance(w);
+                width += writer_tab_advance(w);
                 continue;
         }
 
@@ -323,7 +330,7 @@ pxl_text_bounds_n(const pxl_writer_t *w, const char *txt, size_t max_bytes) {
                 continue;
 
             case '\t':
-                width += pxl_tab_advance(w);
+                width += writer_tab_advance(w);
                 continue;
         }
 
@@ -412,7 +419,7 @@ pxl_textline_bounds(const pxl_writer_t *w, const char *txt) {
         txt += (int)byte_len;
 
         if (codepoint == '\t') {
-            width += pxl_tab_advance(w);
+            width += writer_tab_advance(w);
             continue;
         }
 
@@ -522,7 +529,7 @@ pxl_draw_rune_transformed(pxl_canvas_t *cnv, pxl_writer_t *w, uint32_t rune, int
         return;
 
     case '\t':
-        w->x += dx * pxl_tab_advance(w) * scale;
+        w->x += dx * writer_tab_advance(w) * scale;
         return;
     }
 
