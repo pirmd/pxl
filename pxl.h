@@ -26,7 +26,6 @@
 
 /* Framework */
 #include "app.h"
-#include "camera.h"
 #include "layout.h"
 #include "stepper.h"
 #include "tileset.h"
