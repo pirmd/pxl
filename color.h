@@ -6,7 +6,7 @@
 
 /*
  * pxl_t is a packed ARGB8888 pixel VALUE: A in bits 24-31, R in 16-23,
- * G in 8-15, B in 0-7 — the same numeric value on every platform, matching
+ * G in 8-15, B in 0-7 -- the same numeric value on every platform, matching
  * what the backends hand to X11 (visual masks 0x00ff0000/...) and SDL
  * (SDL_PIXELFORMAT_ARGB8888) as raw pixels. Only the in-memory byte order
  * of that value follows endianness (LE: [B,G,R,A], BE: [A,R,G,B]); the

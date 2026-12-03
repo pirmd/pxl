@@ -25,8 +25,8 @@ Build:
   make tool             # Build tools found in tool/
   make clean            # Remove build artifacts (incl. the ones in demo, tools and test)
 
-  Main configuration is defined in Makefile.inc. Copy 'config.mk.example' to 'config.mk' to customize
-  backend, CFLAGS, or library paths.
+  Main configuration is defined in Makefile.inc. Copy 'config.mk.example'
+  to 'config.mk' to customize backend, CFLAGS, or library paths.
 
 
 Vendoring:
@@ -105,7 +105,8 @@ Architecture:
     app.h          - App management: frame management, input, poll/wait event modes
     layout.h       - Layout helpers
     stepper.h      - Time-stepped physics loop helper (fixed timestep, interpolation)
-    tileset.h/c    - Tile rendering: grid atlas (tileset) + animation frames (sprite) (use pxl_blit_rect directly)
+    tileset.h/c    - Tile rendering: grid atlas (tileset) + animation frames
+                     (sprite) (use pxl_blit_rect directly)
 
   Deprecated (might be removed in next version):
     timer.h        - Countdown timer helpers (use a double variable directly)

@@ -4,8 +4,8 @@
 
 /* pxl_t is a packed ARGB8888 pixel VALUE (0xAARRGGBB) on every platform:
  * the backends hand raw pxl_t buffers to X11 (visual masks 0x00ff0000/...)
- * and SDL (SDL_PIXELFORMAT_ARGB8888), so the value — not the memory byte
- * order — carries the channels. Regression test: the little-endian branch
+ * and SDL (SDL_PIXELFORMAT_ARGB8888), so the value -- not the memory byte
+ * order -- carries the channels. Regression test: the little-endian branch
  * once packed 0xBBGGRRAA, which made the X11 window read alpha as blue
  * (everything rendered violet) while accessor-based offscreen captures
  * looked correct. */
